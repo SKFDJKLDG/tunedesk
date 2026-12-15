@@ -101,14 +101,14 @@ export default () => {
         await service.list_music_remove(params.listId, params.ids)
         expectedMutations++
         if (params.listId == LIST_IDS.LOVE) {
-          const userLists = await db().getAllUserList()
-          for (const ul of userLists) {
-            const items = await db().getListMusics(ul.id)
+          const cascadeListIds = [LIST_IDS.DEFAULT, ...(await db().getAllUserList()).map(ul => ul.id)]
+          for (const targetListId of cascadeListIds) {
+            const items = await db().getListMusics(targetListId)
             const matchedIds = items
               .filter(item => params.ids.includes(item.id) || removed.some(r => matchTrack(r, item)))
               .map(item => item.id)
             if (matchedIds.length) {
-              await service.list_music_remove(ul.id, matchedIds)
+              await service.list_music_remove(targetListId, matchedIds)
               expectedMutations++
             }
           }

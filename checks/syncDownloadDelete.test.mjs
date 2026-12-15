@@ -302,11 +302,13 @@ test('removing a song from love cascades to all custom playlists and sync-delete
 
   h.userLists.push({ id: 'u_a', name: 'A', locationUpdateTime: null })
   h.lists.set('love', [s1])
+  h.lists.set('default', [s1])
   h.lists.set('u_a', [{ ...s1, id: 'wy_cascade_alias', meta: { songmid: '888' } }])
   h.setDownloadRows([makeTask(s1, audio, 'flac')])
 
   const res = await h.invokeUserDelete({ kind: 'songs', listId: 'love', ids: [s1.id] })
   assert.equal(h.lists.get('love').length, 0)
+  assert.equal(h.lists.get('default').length, 0)
   assert.equal(h.lists.get('u_a').length, 0)
   assert.equal(res.result.count, 2)
   assert.equal(h.getDownloadRows().length, 0)
