@@ -1,7 +1,10 @@
 import { ref, watch, computed, onBeforeUnmount } from '@common/utils/vueTools'
+import { LIST_IDS } from '@common/constants'
 import { playMusicInfo, playInfo } from '@renderer/store/player/state'
+import { userLists, tempListMeta } from '@renderer/store/list/state'
 import { getListMusics } from '@renderer/store/list/action'
 import { appSetting } from '@renderer/store/setting'
+import { getFolderChildLists, getFolderName, isFolderId } from '@renderer/utils/playlistFolders'
 
 
 export default ({ props, onLoadedList }) => {
@@ -13,9 +16,25 @@ export default ({ props, onLoadedList }) => {
   const excludeListIds = computed(() => ([props.listId]))
 
 
+  const loadListMusics = async(id) => {
+    if (!isFolderId(id)) return getListMusics(id)
+    const children = getFolderChildLists(getFolderName(id), userLists)
+    const groups = await Promise.all(children.map(child => getListMusics(child.id)))
+    const seen = new Set()
+    const merged = []
+    for (const group of groups) {
+      for (const song of group) {
+        if (seen.has(song.id)) continue
+        seen.add(song.id)
+        merged.push(song)
+      }
+    }
+    return merged
+  }
+
   const list = ref([])
   watch(() => props.listId, id => {
-    getListMusics(id).then(l => {
+    loadListMusics(id).then(l => {
       list.value = [...l]
       if (id != props.listId) return
       onLoadedList()
@@ -25,7 +44,9 @@ export default ({ props, onLoadedList }) => {
   })
 
   const playerInfo = computed(() => ({
-    isPlayList: playMusicInfo.listId == props.listId,
+    isPlayList: isFolderId(props.listId)
+      ? (playMusicInfo.listId == LIST_IDS.TEMP && tempListMeta.id == props.listId)
+      : playMusicInfo.listId == props.listId,
     playIndex: playInfo.playIndex,
   }))
 
@@ -36,8 +57,13 @@ export default ({ props, onLoadedList }) => {
   const isShowSource = computed(() => appSetting['list.isShowSource'])
 
   const handleMyListUpdate = (ids) => {
-    if (!ids.includes(props.listId)) return
-    getListMusics(props.listId).then(l => {
+    if (isFolderId(props.listId)) {
+      const childIds = getFolderChildLists(getFolderName(props.listId), userLists).map(c => c.id)
+      if (!childIds.some(id => ids.includes(id))) return
+    } else if (!ids.includes(props.listId)) {
+      return
+    }
+    loadListMusics(props.listId).then(l => {
       list.value = [...l]
     })
   }

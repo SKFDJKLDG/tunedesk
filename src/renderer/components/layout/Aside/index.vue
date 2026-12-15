@@ -151,34 +151,93 @@
       </div>
 
       <ul :class="$style.playlistItems">
-        <li
-          v-for="item in displayedUserLists"
-          :key="item.id"
-          :class="[$style.playlistItem, { [$style.active]: isListActive(item.id), [$style.fetching]: fetchingListStatus[item.id] }]"
-          @click="goRoute('/list', { id: item.id })"
-          @contextmenu="handleListsItemRightClick($event, getUserListIndex(item.id))"
-        >
-          <div :class="$style.playlistThumb">
-            <img v-if="listCovers[item.id]" :src="listCovers[item.id]" loading="lazy" decoding="async">
-            <svg v-else viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8">
-              <path d="M9 18V5l12-2v13" />
-              <circle cx="6" cy="18" r="3" />
-              <circle cx="18" cy="16" r="3" />
-            </svg>
-          </div>
-          <input
-            v-if="editingListId === item.id"
-            ref="renameInputRef"
-            v-model="editingListName"
-            type="text"
-            :class="$style.inlineInput"
-            @click.stop
-            @keyup.enter="confirmRenameList(item)"
-            @keyup.esc="editingListId = null"
-            @blur="confirmRenameList(item)"
+        <template v-for="node in playlistTree" :key="node.type === 'folder' ? node.id : node.list.id">
+          <li v-if="node.type === 'folder'" :class="$style.folderGroup">
+            <div
+              :class="[$style.playlistItem, $style.folderRow, { [$style.active]: isListActive(node.id) }]"
+              data-testid="qq-aside-folder"
+              @click="goRoute('/list', { id: node.id })"
+            >
+              <button
+                type="button"
+                :class="[$style.folderChevronBtn, { [$style.expanded]: isFolderExpanded(node.name) }]"
+                :title="isFolderExpanded(node.name) ? '收起文件夹' : '展开文件夹'"
+                @click.stop="toggleFolder(node.name)"
+              >
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 6 15 12 9 18" />
+                </svg>
+              </button>
+              <div :class="$style.folderIcon">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />
+                </svg>
+              </div>
+              <span :class="$style.playlistName" :title="node.name">{{ node.name }}</span>
+              <em v-if="getFolderCount(node) > 0" :class="$style.folderCount">{{ getFolderCount(node) }}</em>
+            </div>
+            <ul v-if="isFolderExpanded(node.name)" :class="$style.folderChildren">
+              <li
+                v-for="child in node.children"
+                :key="child.list.id"
+                :class="[$style.playlistItem, $style.folderChildItem, { [$style.active]: isListActive(child.list.id), [$style.fetching]: fetchingListStatus[child.list.id] }]"
+                data-testid="qq-aside-folder-child"
+                @click="goRoute('/list', { id: child.list.id })"
+                @contextmenu="handleListsItemRightClick($event, getUserListIndex(child.list.id))"
+              >
+                <div :class="$style.playlistThumb">
+                  <img v-if="listCovers[child.list.id]" :src="listCovers[child.list.id]" loading="lazy" decoding="async">
+                  <svg v-else viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M9 18V5l12-2v13" />
+                    <circle cx="6" cy="18" r="3" />
+                    <circle cx="18" cy="16" r="3" />
+                  </svg>
+                </div>
+                <input
+                  v-if="editingListId === child.list.id"
+                  ref="renameInputRef"
+                  v-model="editingListName"
+                  type="text"
+                  :class="$style.inlineInput"
+                  @click.stop
+                  @keyup.enter="confirmRenameList(child.list)"
+                  @keyup.esc="editingListId = null"
+                  @blur="confirmRenameList(child.list)"
+                >
+                <span v-else :class="$style.playlistName" :title="child.list.name">{{ child.label }}</span>
+                <em v-if="(listCounts[child.list.id] ?? 0) > 0" :class="$style.childCount">{{ listCounts[child.list.id] }}</em>
+              </li>
+            </ul>
+          </li>
+
+          <li
+            v-else
+            :class="[$style.playlistItem, { [$style.active]: isListActive(node.list.id), [$style.fetching]: fetchingListStatus[node.list.id] }]"
+            @click="goRoute('/list', { id: node.list.id })"
+            @contextmenu="handleListsItemRightClick($event, getUserListIndex(node.list.id))"
           >
-          <span v-else :class="$style.playlistName" :title="item.name">{{ item.name }}</span>
-        </li>
+            <div :class="$style.playlistThumb">
+              <img v-if="listCovers[node.list.id]" :src="listCovers[node.list.id]" loading="lazy" decoding="async">
+              <svg v-else viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M9 18V5l12-2v13" />
+                <circle cx="6" cy="18" r="3" />
+                <circle cx="18" cy="16" r="3" />
+              </svg>
+            </div>
+            <input
+              v-if="editingListId === node.list.id"
+              ref="renameInputRef"
+              v-model="editingListName"
+              type="text"
+              :class="$style.inlineInput"
+              @click.stop
+              @keyup.enter="confirmRenameList(node.list)"
+              @keyup.esc="editingListId = null"
+              @blur="confirmRenameList(node.list)"
+            >
+            <span v-else :class="$style.playlistName" :title="node.list.name">{{ node.list.name }}</span>
+          </li>
+        </template>
       </ul>
 
       <div v-if="!displayedUserLists.length && !isCreatingList" :class="$style.emptyPlaylistTip" data-testid="qq-aside-empty-playlist">
@@ -260,7 +319,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref } from '@common/utils/vueTools'
+import { computed, nextTick, reactive, ref } from '@common/utils/vueTools'
 import { useRoute, useRouter } from '@common/utils/vueRouter'
 import { openUrl } from '@common/utils/electron'
 import { LIST_IDS } from '@common/constants'
@@ -276,6 +335,7 @@ import { isPlayQueueOpen, qqThemeMode, togglePlayQueue, toggleQqTheme } from '@r
 import { dialog } from '@renderer/plugins/Dialog'
 import { useI18n } from '@renderer/plugins/i18n'
 import musicSdk from '@renderer/utils/musicSdk'
+import { buildPlaylistTree, type PlaylistTreeNode } from '@renderer/utils/playlistFolders'
 
 import DuplicateMusicModal from '@renderer/views/List/MyList/components/DuplicateMusicModal.vue'
 import ListSortModal from '@renderer/views/List/MyList/components/ListSortModal.vue'
@@ -306,6 +366,30 @@ const downloadCount = computed(() => downloadList.length)
 const displayedUserLists = computed(() => {
   return userLists.filter(item => playlistTab.value === 'collected' ? Boolean(item.sourceListId) : !item.sourceListId)
 })
+
+const FOLDER_STORAGE_KEY = 'tunedesk.expandedFolders'
+const loadExpandedFolders = (): Record<string, boolean> => {
+  try {
+    const raw = window.localStorage.getItem(FOLDER_STORAGE_KEY)
+    if (raw) {
+      const parsed = JSON.parse(raw)
+      if (parsed && typeof parsed === 'object') return parsed as Record<string, boolean>
+    }
+  } catch {}
+  return {}
+}
+const expandedFolders = reactive<Record<string, boolean | undefined>>(loadExpandedFolders())
+const isFolderExpanded = (name: string) => expandedFolders[name] !== false
+const toggleFolder = (name: string) => {
+  expandedFolders[name] = !isFolderExpanded(name)
+  try {
+    window.localStorage.setItem(FOLDER_STORAGE_KEY, JSON.stringify(expandedFolders))
+  } catch {}
+}
+const playlistTree = computed(() => buildPlaylistTree(displayedUserLists.value))
+const getFolderCount = (folder: Extract<PlaylistTreeNode, { type: 'folder' }>) => {
+  return folder.children.reduce((sum, child) => sum + (listCounts[child.list.id] ?? 0), 0)
+}
 
 const sourceStatusTitle = computed(() => {
   const activeName = userApi.list.find(item => item.id === appSetting['common.apiSource'])?.name ?? appSetting['common.apiSource']
@@ -797,6 +881,78 @@ const handleMenuClick = (action: any) => {
   color: var(--qq-text-primary);
   .mixin-ellipsis-1();
   flex: auto;
+}
+
+.folderGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.folderRow {
+  gap: 5px;
+  padding: 0 8px 0 4px;
+}
+
+.folderChevronBtn {
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--qq-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  flex: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    color: var(--qq-text-primary);
+  }
+
+  &.expanded svg {
+    transform: rotate(90deg);
+  }
+
+  svg {
+    transition: transform 0.15s ease;
+  }
+}
+
+.folderIcon {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--qq-accent-text);
+}
+
+.folderCount,
+.childCount {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--qq-text-muted);
+  flex: none;
+  margin-left: 4px;
+}
+
+.folderChildren {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-left: 16px;
+}
+
+.folderChildItem {
+  height: 34px;
+  gap: 8px;
+  padding: 0 8px;
 }
 
 .emptyPlaylistTip {

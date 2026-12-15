@@ -77,7 +77,7 @@
               下载
             </button>
             <button type="button" class="qq-pill-btn" data-testid="qq-list-batch-add-btn" @click="handleBatchAddToList">加入歌单</button>
-            <button type="button" class="qq-pill-btn" data-testid="qq-list-batch-remove-btn" @click="handleBatchRemove">移除</button>
+            <button type="button" class="qq-pill-btn" :disabled="isFolderView" data-testid="qq-list-batch-remove-btn" @click="handleBatchRemove">移除</button>
           </template>
         </div>
 
@@ -284,9 +284,10 @@ import { clipboardWriteText } from '@common/utils/electron'
 import { LIST_IDS } from '@common/constants'
 import { canTryPlayback } from '@renderer/store/utils'
 import { appSetting } from '@renderer/store/setting'
-import { userLists } from '@renderer/store/list/state'
+import { userLists, tempListMeta } from '@renderer/store/list/state'
 import { playMusicInfo } from '@renderer/store/player/state'
 import { isLovedMusic, toggleLoveMusic } from '@renderer/store/listMeta'
+import { getFolderName, isFolderId } from '@renderer/utils/playlistFolders'
 import {
   isAllVisibleSelected,
   isPartiallySelected,
@@ -446,9 +447,11 @@ export default {
       removeAllSelect()
     })
 
+    const isFolderView = computed(() => isFolderId(props.listId))
     const pageTitle = computed(() => {
       if (props.listId === LIST_IDS.LOVE) return '喜欢'
       if (props.listId === LIST_IDS.DEFAULT) return '试听列表'
+      if (isFolderId(props.listId)) return getFolderName(props.listId)
       const found = userLists.find(item => item.id === props.listId)
       return found?.name ?? '歌单'
     })
@@ -477,7 +480,10 @@ export default {
       const cur = playMusicInfo.musicInfo
       if (!cur) return false
       const curId = 'progress' in cur ? cur.metadata.musicInfo.id : cur.id
-      return curId === item.id && playMusicInfo.listId === props.listId
+      const isThisList = isFolderId(props.listId)
+        ? (playMusicInfo.listId === LIST_IDS.TEMP && tempListMeta.id === props.listId)
+        : playMusicInfo.listId === props.listId
+      return curId === item.id && isThisList
     }
 
     const handlePlayByItem = (item) => {
@@ -611,6 +617,7 @@ export default {
 
     return {
       appSetting,
+      isFolderView,
       pageTitle,
       list,
       filteredList,

@@ -9,6 +9,7 @@ import { formatMusicName, toOldMusicInfo } from '@renderer/utils/index'
 import { addDislikeInfo, hasDislike } from '@renderer/core/dislikeList'
 import { playNext } from '@renderer/core/player'
 import { playMusicInfo } from '@renderer/store/player/state'
+import { isFolderId } from '@renderer/utils/playlistFolders'
 
 
 export default ({ props, list, selectedList, removeAllSelect }) => {
@@ -52,6 +53,7 @@ export default ({ props, list, selectedList, removeAllSelect }) => {
   }
 
   const handleRemoveMusic = async(index, single) => {
+    if (isFolderId(props.listId)) return
     if (selectedList.value.length && !single) {
       const confirm = await (selectedList.value.length > 1
         ? dialog.confirm({
