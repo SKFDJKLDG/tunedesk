@@ -15,7 +15,8 @@ let running = 0
 const waiting = new Set<() => void>()
 const acquire = async(signal: AbortSignal) => {
   signal.throwIfAborted()
-  while (running >= (appSetting['common.sourceConcurrency'] || 20)) {
+  const cap = Math.max(appSetting['common.sourceConcurrency'] || 20, (appSetting['download.maxDownloadNum'] || 0) * 2, 16)
+  while (running >= cap) {
     await new Promise<void>(resolve => {
       const wake = () => {
         waiting.delete(wake)

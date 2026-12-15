@@ -213,6 +213,103 @@ export const chooseSource = async(track: LX.Music.MusicInfo, target: LX.Quality,
   }
 }
 
+export const resolveDownloadSource = async(track: LX.Music.MusicInfo, target: LX.Quality, signal: AbortSignal,
+  notify: (message: string) => void, allowOther = true,
+): Promise<Candidate> => {
+  const cached = getUrlCache(track.id, target)
+  if (cached && cached.quality === target) return cached
+  const pool = ordered().filter(api => enabled(api.id))
+  if (!pool.length) throw new Error('请先启用音乐源')
+  pool.sort((a, b) => history.rank(a.id) - history.rank(b.id))
+  const size = Math.min(width(pool.length), 4)
+  const platforms = new Map<string, LX.UserApi.UserApiSources>()
+  const songs: Track[] = track.source === 'local' ? [] : [track]
+  let matching: Promise<void> | undefined
+  const match = async() => {
+    if (!allowOther) return
+    matching ??= timed(limit(), signal, async() => getOtherSource(track)).then(others => {
+      for (const song of others) {
+        if (!songs.some(s => s.source === song.source)) songs.push(song)
+      }
+    }).catch(() => {})
+    return matching
+  }
+  const preferred = history.preferred()
+  if (preferred && preferred !== track.source) void match()
+  const stalled = new Set<string>()
+  const tried = new Set<string>()
+  if (!songs.length) await match()
+  while (true) {
+    signal.throwIfAborted()
+    const batch: Array<{ song: Track, api: Api }> = []
+    for (const api of pool) {
+      if (batch.length && Math.sign(history.rank(batch[0].api.id)) !== Math.sign(history.rank(api.id))) break
+      for (const song of songs) {
+        const key = api.id + ':' + song.source
+        const info = platforms.get(api.id)?.[song.source]
+        if (tried.has(key) || stalled.has(api.id)) continue
+        if (platforms.has(api.id) && !info?.actions.includes('musicUrl')) continue
+        tried.add(key)
+        batch.push({ api, song })
+        break
+      }
+    }
+    if (!batch.length && !matching && allowOther) {
+      await match()
+      continue
+    }
+    if (!batch.length && matching) {
+      const count = songs.length
+      await matching
+      if (songs.length !== count) continue
+    }
+    if (!batch.length) break
+    const jobs = batch.map(({ api, song }) => async(child: AbortSignal) => {
+      try {
+        const budget = Math.min(limit(), 2500)
+        const item = await probe(api, target, budget, child, async info => {
+          platforms.set(api.id, info)
+          if (!info[song.source]?.actions.includes('musicUrl')) {
+            if (preferred && preferred !== song.source) await matching
+            const other = songs.find(s => info[s.source]?.actions.includes('musicUrl') && !tried.has(api.id + ':' + s.source))
+            if (other) {
+              tried.add(api.id + ':' + other.source)
+              return { source: other.source, musicInfo: toOldMusicInfo(other) }
+            }
+          }
+          return { source: song.source, musicInfo: toOldMusicInfo(song) }
+        }, false)
+        child.throwIfAborted()
+        history.recover(api.id, item.platform)
+        return { ...item, id: api.id }
+      } catch (err) {
+        const message = (err as Error).message
+        if (!child.aborted && !message.startsWith('不支持')) {
+          history.fail(api.id)
+          if (message === '超时' || message === '初始化失败' || message === '音频连接失败' || /^HTTP (403|404|410|429|5\d\d)/.test(message)) {
+            stalled.add(api.id)
+          }
+        }
+        throw err
+      }
+    })
+    const choices = await compete(jobs, target, signal, size === 1 ? 0 : 120, size)
+    signal.throwIfAborted()
+    if (choices.length) {
+      const best = choices[0] as Candidate & { id: string }
+      setUrlCache(track.id, target, best)
+      if (best.quality !== target) setUrlCache(track.id, best.quality, best)
+      if (track.source !== 'local' && typeof saveMusicUrl === 'function') {
+        void saveMusicUrl(track, best.quality, best.url).catch(() => {})
+      }
+      return best
+    }
+    void match()
+  }
+  notify('全部音乐源解析失败')
+  throw new Error('全部音乐源解析失败')
+}
+
 const bindPlaybackListeners = (audio: HTMLAudioElement, id: string, platform: LX.OnlineSource) => {
   const played = () => { history.recover(id, platform) }
   audio.addEventListener('playing', played, { once: true })

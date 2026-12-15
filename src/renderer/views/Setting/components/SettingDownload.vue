@@ -97,7 +97,7 @@ export default {
       })
     }
 
-    const maxNums = new Array(6).fill(null).map((_, i) => ({ id: i + 1 }))
+    const maxNums = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20].map(id => ({ id }))
     const handleUpdateMaxNum = async({ id }) => {
       if (id > 3) {
         if (!await dialog.confirm(window.i18n.t('setting__download_max_num_tip'))) return

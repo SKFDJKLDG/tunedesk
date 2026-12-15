@@ -8,11 +8,11 @@ import {
 import {
   downloadList,
 } from './state'
-import { markRaw, toRaw } from '@common/utils/vueTools'
+import { markRaw, toRaw, watch } from '@common/utils/vueTools'
 import { getMusicUrl, getPicUrl, getLyricInfo } from '@renderer/core/music/online'
 import { appSetting } from '../setting'
 import { qualityList, userApi } from '..'
-import { chooseSource } from '@renderer/core/sourcePool'
+import { resolveDownloadSource } from '@renderer/core/sourcePool'
 import { proxyCallback } from '@renderer/worker/utils'
 import { arrPush, arrUnshift, joinPath } from '@renderer/utils'
 import { DOWNLOAD_STATUS } from '@common/constants'
@@ -28,7 +28,7 @@ const throttleUpdateTask = (tasks: LX.Download.ListItem[]) => {
     timer = null
     void downloadTasksUpdate(Array.from(waitingUpdateTasks.values()))
     waitingUpdateTasks.clear()
-  }, 100)
+  }, 500)
 }
 
 const runingTask = new Map<string, LX.Download.ListItem>()
@@ -215,9 +215,9 @@ const getUrl = async(downloadInfo: LX.Download.ListItem, isRefresh: boolean = fa
     selections.set(downloadInfo.id, ctl)
     const meta = downloadInfo.metadata
     try {
-      const item = await chooseSource(meta.musicInfo, meta.quality, ctl.signal, message => {
+      const item = await resolveDownloadSource(meta.musicInfo, meta.quality, ctl.signal, message => {
         setStatusText(downloadInfo, message)
-      }, undefined, appSetting['download.isUseOtherSource'])
+      }, appSetting['download.isUseOtherSource'])
       if (ctl.signal.aborted || (downloadInfo.downloaded && meta.ext !== item.ext)) return ''
       meta.quality = item.quality
       meta.ext = item.ext
@@ -324,26 +324,20 @@ const startTask = async(downloadInfo: LX.Download.ListItem) => {
   void handleStartTask(downloadInfo)
 }
 
-const getStartTask = (list: LX.Download.ListItem[]): LX.Download.ListItem | null => {
-  let downloadCount = 0
-  const waitList = list.filter(item => {
-    if (item.status == DOWNLOAD_STATUS.WAITING) return true
-    if (item.status == DOWNLOAD_STATUS.RUN) ++downloadCount
-    return false
-  })
-  // console.log(downloadCount, waitList)
-  return downloadCount < appSetting['download.maxDownloadNum'] ? waitList.shift() ?? null : null
-}
-
 const checkStartTask = async() => {
-  if (runingTask.size >= appSetting['download.maxDownloadNum']) return
-  let result = getStartTask(downloadList)
-  // console.log(result)
-  while (result) {
-    await startTask(result)
-    result = getStartTask(downloadList)
+  const maxNum = appSetting['download.maxDownloadNum']
+  let need = maxNum - runingTask.size
+  if (need <= 0) return
+  for (const item of downloadList) {
+    if (item.status !== DOWNLOAD_STATUS.WAITING) continue
+    await startTask(item)
+    if (--need <= 0) break
   }
 }
+
+watch(() => appSetting['download.maxDownloadNum'], () => {
+  void checkStartTask()
+})
 
 /**
  * 过滤重复任务
