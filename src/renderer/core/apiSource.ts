@@ -18,6 +18,15 @@ export const setUserApi = async(apiId: string) => {
     })
   }
 
+  if (userApi.list.some(api => api.id === apiId && api.syncRepo)) {
+    qualityList.value = {}
+    userApi.status = false
+    userApi.message = 'deferred'
+    apiSource.value = apiId
+    if (!window.lx.apiInitPromise[1]) window.lx.apiInitPromise[2](false)
+    await setUserApiAction('temp')
+    return
+  }
   if (/^user_api/.test(apiId)) {
     qualityList.value = {}
     userApi.status = false

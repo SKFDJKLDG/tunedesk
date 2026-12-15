@@ -32,6 +32,7 @@ declare namespace LX {
       'desktopLyric.style.isFontWeightExtended': LX.AppSetting['desktopLyric.style.isFontWeightExtended']
       'desktopLyric.style.isZoomActiveLrc': LX.AppSetting['desktopLyric.style.isZoomActiveLrc']
       'common.langId': LX.AppSetting['common.langId']
+      'player.lyricLanguage': string
       'player.isShowLyricTranslation': LX.AppSetting['player.isShowLyricTranslation']
       'player.isShowLyricRoma': LX.AppSetting['player.isShowLyricRoma']
       'player.isSwapLyricTranslationAndRoma': LX.AppSetting['player.isSwapLyricTranslationAndRoma']
@@ -55,6 +56,7 @@ declare namespace LX {
       name: string
       album: string
       lrc: string | null
+      translationStatus: string
       tlrc: string | null
       rlrc: string | null
       lxlrc: string | null
@@ -70,6 +72,7 @@ declare namespace LX {
     }>
     | LyricAction<'set_lyric', {
       lrc: string | null
+      translationStatus: string
       tlrc: string | null
       rlrc: string | null
       lxlrc: string | null

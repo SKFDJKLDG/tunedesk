@@ -9,11 +9,13 @@ import { encodePath, isUrl } from '@common/utils/common'
 import { joinPath } from '@common/utils/nodejs'
 import { markRaw, shallowReactive } from '@common/utils/vueTools'
 import { getThemes as getTheme } from '@renderer/utils/ipc'
-import { qualityList, themeInfo, themeShouldUseDarkColors } from './index'
+import { userApi, qualityList, themeInfo, themeShouldUseDarkColors } from './index'
 
 export const assertApiSupport = (source: LX.Source): boolean => {
   return source == 'local' || qualityList.value[source] != null
 }
+
+export const canTryPlayback = (source: LX.Source) => userApi.list.length > 0 || assertApiSupport(source)
 
 export const buildBgUrl = (originUrl: string, dataPath: string): string => {
   return isUrl(originUrl)

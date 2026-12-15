@@ -198,7 +198,7 @@ export default class Lyric {
   }
 
   setOffset(offset) {
-    this.linePlayer.offset = offset
+    this.linePlayer.offset = offset + this.offset + (this.isLineMode ? 60 : 0)
   }
 
   setLyric(lyric, extendedLyrics) {

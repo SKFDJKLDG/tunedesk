@@ -58,9 +58,9 @@ export default {
 .list {
   display: flex;
   flex-flow: row nowrap;
-  font-size: 12px;
-  gap: 25px;
-  padding: 0 15px;
+  font-size: 13.5px;
+  gap: 24px;
+  padding: 0;
 
   &.left {
     justify-content: flex-start;
@@ -74,25 +74,24 @@ export default {
 }
 .listItem {
   display: block;
-  // padding: 5px 15px;
   cursor: pointer;
-  transition: color @transition-normal;
-
+  color: var(--qq-text-secondary);
+  font-weight: 500;
+  transition: color @transition-fast;
 
   &:hover {
-    color: var(--color-primary);
+    color: var(--qq-text-primary);
   }
 
-
   &.active {
-    color: var(--color-primary);
+    color: var(--qq-accent-text);
+    font-weight: 600;
     cursor: default;
 
     >.label {
       &:after {
-        // background-color: var(--color-primary);
         opacity: 1;
-        transform: translateY(0);
+        transform: translateX(-50%) scaleX(1);
       }
     }
   }
@@ -101,20 +100,18 @@ export default {
 .label {
   display: block;
   position: relative;
-  padding: 8px 0;
+  padding: 8px 0 10px;
   &:after {
     .mixin-after();
-    left: 0;
+    left: 50%;
     bottom: 0;
-    width: 100%;
-    height: 2px;
-    border-radius: 20px;
-    background-color: transparent;
-    transform: translateY(-4px);
+    width: 24px;
+    height: 3px;
+    border-radius: 2px;
+    transform: translateX(-50%) scaleX(0.4);
     opacity: 0;
-    background-color: var(--color-primary-alpha-300);
-    transition: @transition-fast;
-    transition-property: transform, opacity;
+    background-color: var(--qq-accent);
+    transition: transform 0.18s ease, opacity 0.18s ease;
   }
 }
 </style>

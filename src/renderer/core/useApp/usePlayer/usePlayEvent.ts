@@ -4,6 +4,7 @@ import { musicInfo, playMusicInfo } from '@renderer/store/player/state'
 import { setStop, isEmpty } from '@renderer/plugins/player'
 import { playNext, setMusicUrl } from '@renderer/core/player'
 import { setAllStatus } from '@renderer/store/player/action'
+import { userApi } from '@renderer/store'
 import { appSetting } from '@renderer/store/setting'
 
 export default () => {
@@ -59,7 +60,7 @@ export default () => {
 
   const handleLoadstart = () => {
     if (window.lx.isPlayedStop) return
-    if (appSetting['player.autoSkipOnError']) startLoadingTimeout()
+    if (!userApi.list.length && appSetting['player.autoSkipOnError']) startLoadingTimeout()
     setAllStatus(t('player__loading'))
   }
 
@@ -86,7 +87,7 @@ export default () => {
     clearLoadingTimeout()
     if (window.lx.isPlayedStop) return
     if (!isEmpty()) setStop()
-    if (playMusicInfo.musicInfo && errCode !== 1 && retryNum < 2) { // 若音频URL无效则尝试刷新2次URL
+    if (!userApi.list.length && playMusicInfo.musicInfo && errCode !== 1 && retryNum < 2) { // 若音频URL无效则尝试刷新2次URL
       // console.log(this.retryNum)
       retryNum++
       setMusicUrl(playMusicInfo.musicInfo, true)

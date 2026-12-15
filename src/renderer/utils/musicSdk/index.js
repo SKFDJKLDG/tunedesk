@@ -60,20 +60,21 @@ export default {
   },
   supportQuality,
 
-  async searchMusic({ name, singer, source: s, limit = 25 }) {
+  async searchMusic({ name, singer, source: s, limit = 25 }, platforms) {
     const trimStr = str => typeof str == 'string' ? str.trim() : str
     const musicName = trimStr(name)
     const tasks = []
     const excludeSource = ['xm']
     for (const source of sources.sources) {
+      if (platforms && !platforms.includes(source.id)) continue
       if (!sources[source.id].musicSearch || source.id == s || excludeSource.includes(source.id)) continue
       tasks.push(sources[source.id].musicSearch.search(`${musicName} ${singer || ''}`.trim(), 1, limit).catch(_ => null))
     }
     return (await Promise.all(tasks)).filter(s => s)
   },
 
-  async findMusic({ name, singer, albumName, interval, source: s }) {
-    const lists = await this.searchMusic({ name, singer, source: s, limit: 25 })
+  async findMusic({ name, singer, albumName, interval, source: s }, platforms) {
+    const lists = await this.searchMusic({ name, singer, source: s, limit: 25 }, platforms)
     // console.log(lists)
     // console.log({ name, singer, albumName, interval, source: s })
 

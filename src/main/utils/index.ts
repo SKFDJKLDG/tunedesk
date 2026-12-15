@@ -55,6 +55,16 @@ const checkPrimitiveType = (val: any): boolean => val === null || primitiveType.
 //   }
 // }
 
+const validSetting = (key: keyof LX.AppSetting, value: unknown) => {
+  if (key === 'common.sourceOrder' || key === 'common.disabledSources') {
+    return Array.isArray(value) && value.every(id => typeof id === 'string')
+  }
+  if (key === 'common.sourceConcurrency') return typeof value === 'number' && [0, 1, 3, 4, 6, 8, 12].includes(value)
+  if (key === 'common.sourceTimeout') return typeof value === 'number' && [3, 5, 8, 10, 15].includes(value)
+  if (key === 'download.syncDelete') return typeof value === 'boolean'
+  return checkPrimitiveType(value)
+}
+
 export const mergeSetting = (originSetting: LX.AppSetting, targetSetting?: Partial<LX.AppSetting> | null): {
   setting: LX.AppSetting
   updatedSettingKeys: Array<keyof LX.AppSetting>
@@ -72,7 +82,7 @@ export const mergeSetting = (originSetting: LX.AppSetting, targetSetting?: Parti
     if (originSettingKeys.length > targetSettingKeys.length) {
       for (const key of targetSettingKeys as Array<keyof LX.AppSetting>) {
         const targetValue: any = targetSetting[key]
-        const isPrimitive = checkPrimitiveType(targetValue)
+        const isPrimitive = validSetting(key, targetValue)
         // if (checkPrimitiveType(value)) {
         if (!isPrimitive || targetValue == originSettingCopy[key] || originSettingCopy[key] === undefined) continue
         updatedSettingKeys.push(key)
@@ -86,7 +96,7 @@ export const mergeSetting = (originSetting: LX.AppSetting, targetSetting?: Parti
     } else {
       for (const key of originSettingKeys as Array<keyof LX.AppSetting>) {
         const targetValue: any = targetSetting[key]
-        const isPrimitive = checkPrimitiveType(targetValue)
+        const isPrimitive = validSetting(key, targetValue)
         // if (checkPrimitiveType(value)) {
         if (!isPrimitive || targetValue == originSettingCopy[key]) continue
         updatedSettingKeys.push(key)

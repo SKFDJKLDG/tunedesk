@@ -112,17 +112,16 @@ export default {
   flex: none;
   position: relative;
   width: 100px;
-  padding: 5px 0;
-  // margin-right: 10px;
+  padding: 6px 0;
   display: flex;
   align-items: center;
-  opacity: .5;
+  opacity: 0.9;
   transition: opacity @transition-normal;
   &:hover {
     opacity: 1;
   }
   &.disabled {
-    opacity: .3;
+    opacity: 0.35;
     .sliderMask {
       cursor: default;
     }
@@ -130,22 +129,15 @@ export default {
 }
 
 .slider {
-  // cursor: pointer;
   width: 100%;
-  height: 5px;
-  border-radius: 20px;
+  height: 4px;
+  border-radius: 99px;
   overflow: hidden;
   transition: @transition-normal;
   transition-property: background-color, opacity;
-  background-color: var(--color-primary-alpha-700);
-  // background-color: #f5f5f5;
+  background-color: var(--qq-progress-track);
   position: relative;
-  // border-radius: @radius-progress-border;
 }
-
-// .muted {
-//   opacity: .5;
-// }
 
 .sliderBar {
   position: absolute;
@@ -157,10 +149,9 @@ export default {
   transition-timing-function: ease;
   width: 100%;
   height: 100%;
-  // border-radius: @radius-progress-border;
-  transition-duration: 0.2s;
-  background-color: var(--color-button-font);
-  box-shadow: 0 0 2px rgba(0, 0, 0, 0.2);
+  border-radius: 99px;
+  transition-duration: 0.14s;
+  background-color: var(--qq-accent);
 }
 
 .sliderMask {

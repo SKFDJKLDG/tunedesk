@@ -87,7 +87,7 @@ import ListSortModal from './components/ListSortModal.vue'
 import ListUpdateModal from './components/ListUpdateModal.vue'
 
 import { defaultList, loveList, userLists, fetchingListStatus } from '@renderer/store/list/state'
-import { removeUserList } from '@renderer/store/list/action'
+import { userClearListMusics, userRemoveUserList } from '@renderer/store/list/userDelete'
 
 import { ref, watch } from '@common/utils/vueTools'
 import { useRouter } from '@common/utils/vueRouter'
@@ -151,13 +151,26 @@ export default {
       void openUrl(url)
     }
 
+    const handleClear = (listInfo) => {
+      const displayName = listInfo.id === LIST_IDS.LOVE || listInfo.id === LIST_IDS.DEFAULT
+        ? t(listInfo.name)
+        : listInfo.name
+      void dialog.confirm({
+        message: `确定要清空歌单「${displayName}」中的所有歌曲吗？`,
+        confirmButtonText: t('lists__remove_tip_button'),
+      }).then(isClear => {
+        if (!isClear) return
+        void userClearListMusics([listInfo.id])
+      })
+    }
+
     const handleRemove = (listInfo) => {
       void dialog.confirm({
         message: t('lists__remove_tip', { name: listInfo.name }),
         confirmButtonText: t('lists__remove_tip_button'),
       }).then(isRemove => {
         if (!isRemove) return
-        void removeUserList([listInfo.id])
+        void userRemoveUserList([listInfo.id])
         if (props.listId == listInfo.id) {
           handleListToggle(LIST_IDS.DEFAULT)
         }
@@ -180,6 +193,7 @@ export default {
       handleSortList,
       handleDuplicateList,
       handleRename,
+      handleClear,
       handleRemove,
     })
 

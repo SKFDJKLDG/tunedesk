@@ -1,26 +1,23 @@
 <template>
-  <div id="my-list" :class="$style.container" @click="handleContainerClick">
-    <MyList ref="myList" :list-id="listId" @show-menu="$refs.musicList.handleMenuClick()" />
-    <MusicList ref="musicList" :list-id="listId" @show-menu="$refs.myList.handleMenuClick()" />
+  <div id="my-list" :class="$style.container">
+    <MusicList ref="musicList" :list-id="listId" />
   </div>
 </template>
 
 <script>
 import { getListPrevSelectId } from '@renderer/utils/data'
-
-import MyList from './MyList/index.vue'
+import { LIST_IDS } from '@common/constants'
 import MusicList from './MusicList/index.vue'
 
 export default {
   name: 'List',
   components: {
-    MyList,
     MusicList,
   },
   async beforeRouteEnter(to, from, next) {
     let id = to.query.id
     if (!id) {
-      id = await getListPrevSelectId()
+      id = (await getListPrevSelectId()) || LIST_IDS.LOVE
       next({
         path: to.path,
         query: { id },
@@ -28,13 +25,9 @@ export default {
     } else next()
   },
   beforeRouteUpdate(to, from) {
-    // console.log(to, from)
     if (to.query.updated) return
     let id = to.query.id
     if (id == null) return
-    // if (!getList(id)) {
-    //   id = defaultList.id
-    // }
     this.listId = id
     const scrollIndex = to.query.scrollIndex
     const isAnimation = from.query.id == to.query.id
@@ -45,16 +38,16 @@ export default {
       query: { id, updated: true },
     }
   },
-  beforeRouteLeave(to, from) {
+  beforeRouteLeave() {
     this.$refs.musicList?.saveListPosition()
   },
   data() {
     return {
-      listId: null,
+      listId: LIST_IDS.LOVE,
     }
   },
   created() {
-    this.listId = this.$route.query.id
+    this.listId = this.$route.query.id || LIST_IDS.LOVE
   },
 }
 </script>
@@ -66,7 +59,8 @@ export default {
   overflow: hidden;
   height: 100%;
   display: flex;
+  flex-direction: column;
   position: relative;
+  background-color: var(--qq-main-bg);
 }
-
 </style>

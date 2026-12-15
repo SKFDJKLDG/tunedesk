@@ -170,17 +170,15 @@ export default {
 @import '@renderer/assets/styles/layout.less';
 
 .main {
-  padding: 10px 7px 0;
-  width: 560px;
+  padding: 18px 20px 0;
+  width: 600px;
   max-width: 100%;
   box-sizing: border-box;
-  // min-width: 280px;
   display: flex;
   flex-flow: column nowrap;
   min-height: 0;
-  // max-height: 100%;
-  // overflow: hidden;
   height: 100%;
+  color: var(--qq-text-primary);
 }
 .tab {
   flex: none;
@@ -188,33 +186,25 @@ export default {
 
 .list {
   flex: auto;
-  min-height: 100px;
+  min-height: 120px;
   min-width: 460px;
-  // background-color: @color-search-form-background;
   font-size: 13px;
-  transition-property: height;
   margin-top: 10px;
-  padding: 0 7px;
-  // position: relative;
+  padding: 0 2px;
+
   .listItem {
     position: relative;
-    padding: 10px 5px;
-    transition: background-color .2s ease;
+    padding: 10px 10px;
+    transition: background-color 0.15s ease;
     line-height: 1.4;
-    // height: 100%;
-    // overflow: hidden;
     display: flex;
     flex-flow: row nowrap;
     align-items: center;
-    border-radius: 4px;
+    border-radius: 8px;
 
     &:hover {
-      background-color: var(--color-primary-background-hover);
+      background-color: var(--qq-row-hover-bg);
     }
-    // &:last-child {
-    //   border-bottom-left-radius: 4px;
-    //   border-bottom-right-radius: 4px;
-    // }
   }
 
   .num {
@@ -307,7 +297,9 @@ export default {
   flex-flow: row nowrap;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 7px;
+  padding: 12px 4px 16px;
+  border-top: 1px solid var(--qq-border);
+  margin-top: 8px;
   .info {
     min-width: 0;
     display: flex;

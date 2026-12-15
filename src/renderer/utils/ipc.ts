@@ -145,6 +145,16 @@ export const onUserApiStatus = (listener: LX.IpcRendererEventListenerParams<LX.U
     rendererOff(WIN_MAIN_RENDERER_EVENT_NAME.user_api_status, listener)
   }
 }
+export const onSourceProgress = (listener: LX.IpcRendererEventListenerParams<string>): RemoveListener => {
+  rendererOn(WIN_MAIN_RENDERER_EVENT_NAME.sync_sources, listener)
+  return () => { rendererOff(WIN_MAIN_RENDERER_EVENT_NAME.sync_sources, listener) }
+}
+export const syncSources = async(data: LX.UserApi.SyncRequest) => {
+  return rendererInvoke<LX.UserApi.SyncRequest, LX.UserApi.SyncResult>(WIN_MAIN_RENDERER_EVENT_NAME.sync_sources, data)
+}
+export const sourceLane = async(data: LX.UserApi.Lane) => {
+  return rendererInvoke<LX.UserApi.Lane, LX.UserApi.LaneResult>(WIN_MAIN_RENDERER_EVENT_NAME.source_lane, data)
+}
 export const getUserApiList = async() => {
   return rendererInvoke<LX.UserApi.UserApiInfo[]>(WIN_MAIN_RENDERER_EVENT_NAME.get_user_api_list)
 }
@@ -155,7 +165,7 @@ export const sendUserApiRequest = async({ requestKey, data }: LX.UserApi.UserApi
   })
 }
 export const userApiRequestCancel = (requestKey: LX.UserApi.UserApiRequestCancelParams) => {
-  rendererSend(WIN_MAIN_RENDERER_EVENT_NAME.request_user_api_cancel, requestKey)
+  void rendererInvoke(WIN_MAIN_RENDERER_EVENT_NAME.request_user_api_cancel, requestKey)
 }
 
 // export const setDesktopLyricInfo = (type, data, info) => {
@@ -690,6 +700,7 @@ export const minWindow = () => {
 /**
  * 最大化窗口
  */
+export const windowMaximized = async() => rendererInvoke<boolean>(WIN_MAIN_RENDERER_EVENT_NAME.maximized)
 export const maxWindow = () => {
   rendererSend(WIN_MAIN_RENDERER_EVENT_NAME.max)
 }

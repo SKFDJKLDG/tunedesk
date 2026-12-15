@@ -1,4 +1,6 @@
 // const path = require('path')
+import { join } from 'path'
+import { createTranslator, type Request } from '@main/lyricTranslate'
 import { app } from 'electron'
 import { mainHandle, mainOn } from '@common/mainIpc'
 import { WIN_MAIN_RENDERER_EVENT_NAME } from '@common/ipcNames'
@@ -6,6 +8,8 @@ import { WIN_MAIN_RENDERER_EVENT_NAME } from '@common/ipcNames'
 import {
   minimize,
   maximize,
+  windowMaximized,
+  unmaximize,
   closeWindow,
   showWindow,
   setFullScreen,
@@ -48,8 +52,12 @@ export default () => {
     minimize()
   })
   mainOn(WIN_MAIN_RENDERER_EVENT_NAME.max, () => {
-    maximize()
+    if (windowMaximized()) unmaximize()
+    else maximize()
   })
+  const translate = createTranslator(join(app.getPath('userData'), 'lyric-translations'))
+  mainHandle<Request, string>(WIN_MAIN_RENDERER_EVENT_NAME.translateLyrics, async({ params }) => translate(params))
+  mainHandle<boolean>(WIN_MAIN_RENDERER_EVENT_NAME.maximized, async() => windowMaximized())
   mainOn(WIN_MAIN_RENDERER_EVENT_NAME.focus, () => {
     showWindow()
   })

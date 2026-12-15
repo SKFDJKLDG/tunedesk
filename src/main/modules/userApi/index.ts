@@ -1,3 +1,4 @@
+import { invalidateLanes } from './lanes'
 import { closeWindow } from './main'
 import { getUserApis, importApi as handleImportApi, removeApi as handleRemoveApi, setAllowShowUpdateAlert as saveAllowShowUpdateAlert } from './utils'
 import { loadApi, setAllowShowUpdateAlert as setRendererEventAllowShowUpdateAlert, init } from './rendererEvent/rendererEvent'
@@ -17,11 +18,21 @@ export const removeApi = async(ids: string[]): Promise<LX.UserApi.UserApiInfo[]>
     userApiId = null
     await closeWindow()
   }
+  invalidateLanes(ids)
   handleRemoveApi(ids)
   return getUserApis()
 }
 
+let switching = Promise.resolve()
+let revision = 0
 export const setApi = async(id: string) => {
+  const ticket = ++revision
+  switching = switching.catch(() => {}).then(async() => {
+    if (ticket === revision) await switchApi(id)
+  })
+  return switching
+}
+const switchApi = async(id: string) => {
   if (userApiId) {
     userApiId = null
     await closeWindow()

@@ -154,27 +154,30 @@ export default {
 
 .header {
   flex: none;
-  padding: 15px;
-  text-align: center;
+  padding: 18px 0 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--qq-border);
   h2 {
-    color: var(--color-font);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--qq-text-primary);
     word-break: break-all;
   }
 }
 
 .main {
-  padding: 0 15px;
-  width: 360px;
+  padding: 0 22px 18px;
+  width: 390px;
   display: flex;
   flex-flow: column nowrap;
   min-height: 0;
-  // max-height: 100%;
-  // overflow: hidden;
+  color: var(--qq-text-primary);
 }
 .title {
-  font-size: 14px;
-  color: var(--color-font-label);
-  padding: 10px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--qq-text-secondary);
+  padding: 14px 0 8px;
 }
 .list {
   display: flex;

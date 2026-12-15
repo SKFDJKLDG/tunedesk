@@ -1,25 +1,30 @@
 <template>
   <div :class="$style.container">
     <div v-show="!props.listInfo.noItemLabel" ref="dom_list_ref" :class="$style.listContent" class="scroll">
-      <ul>
-        <li v-for="item in props.listInfo.list" :key="item.id" :class="$style.item" @click="toDetail(item)">
-          <div :class="$style.image">
+      <ul :class="$style.grid">
+        <li v-for="item in props.listInfo.list" :key="item.id" :class="$style.card" @click="toDetail(item)">
+          <div :class="$style.coverWrap">
             <img :class="$style.img" loading="lazy" decoding="async" :src="item.img">
-          </div>
-          <div :class="$style.desc">
-            <h4>{{ item.name }}</h4>
-            <div>
-              <p :class="$style.author">{{ item.author }}</p>
-              <p v-if="item.time" :class="$style.time">{{ item.time }}</p>
-              <div :class="$style.songlist_info">
-                <span v-if="item.total != null"><svg-icon name="music" />{{ item.total }}</span>
-                <span v-if="item.play_count != null"><svg-icon name="headphones" />{{ item.play_count }}</span>
-                <span v-if="visibleSource">{{ item.source }}</span>
-              </div>
+            <span v-if="item.play_count != null" :class="$style.playBadge">
+              <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor">
+                <path d="M8 5.2v13.6a.7.7 0 0 0 1.08.58l10.2-6.8a.7.7 0 0 0 0-1.16l-10.2-6.8A.7.7 0 0 0 8 5.2z" />
+              </svg>
+              {{ item.play_count }}
+            </span>
+            <div :class="$style.hoverPlayCircle">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                <path d="M8 5.2v13.6a.7.7 0 0 0 1.08.58l10.2-6.8a.7.7 0 0 0 0-1.16l-10.2-6.8A.7.7 0 0 0 8 5.2z" />
+              </svg>
             </div>
           </div>
+          <div :class="$style.meta">
+            <h4 :class="$style.cardTitle" :title="item.name">{{ item.name }}</h4>
+            <p :class="$style.author">
+              {{ item.author }}
+              <span v-if="visibleSource" class="qq-badge qq-badge-source">{{ item.source }}</span>
+            </p>
+          </div>
         </li>
-        <li v-for="(i, index) in 6" :key="index" :class="$style.item" style="margin-bottom: 0;height: 0;" />
       </ul>
       <div :class="$style.pagination">
         <material-pagination :count="props.listInfo.total" :limit="props.listInfo.limit" :page="props.listInfo.page" @btn-click="togglePage" />
@@ -38,7 +43,6 @@ import { ref } from '@common/utils/vueTools'
 import type { ListInfo, ListInfoItem } from '@renderer/store/songList/state'
 import { useRoute, useRouter } from '@common/utils/vueRouter'
 
-
 const props = withDefaults(defineProps<{
   listInfo: ListInfo
   visibleSource?: boolean
@@ -52,7 +56,6 @@ const route = useRoute()
 const dom_list_ref = ref<HTMLElement | null>(null)
 
 const emit = defineEmits(['toggle-page'])
-
 
 const togglePage = (page: number) => {
   emit('toggle-page', page)
@@ -72,22 +75,17 @@ const toDetail = (info: ListInfoItem) => {
 
 defineExpose({
   scrollTo(top: number) {
-    dom_list_ref.value?.scrollTo({
-      top,
-      // behavior: 'smooth',
-    })
+    dom_list_ref.value?.scrollTo({ top })
   },
   getScrollTop() {
     return dom_list_ref.value?.scrollTop ?? 0
   },
 })
-
-
 </script>
-
 
 <style lang="less" module>
 @import '@renderer/assets/styles/layout.less';
+
 .container {
   overflow: hidden;
   height: 100%;
@@ -98,122 +96,126 @@ defineExpose({
 
 .listContent {
   position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-flow: column nowrap;
-  font-size: 14px;
+  inset: 0;
   box-sizing: border-box;
-  padding: 15px 15px 0;
-
-  ul {
-    display: flex;
-    flex-flow: row wrap;
-    justify-content: space-between;
-  }
+  padding: 18px 28px 20px;
 }
-.item {
-  max-width: 360px;
-  width: 32%;
-  box-sizing: border-box;
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  @media (min-width: 1000px) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @media (min-width: 1190px) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  @media (min-width: 1410px) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  @media (min-width: 1630px) { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  gap: 20px 18px;
+}
+
+.card {
   display: flex;
-  // flex-flow: column nowrap;
-  // padding: 10px;
-  margin-bottom: 20px;
+  flex-direction: column;
   cursor: pointer;
-  transition: opacity @transition-normal;
+
   &:hover {
-    opacity: .7;
+    .img {
+      transform: scale(1.04);
+    }
+    .hoverPlayCircle {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .cardTitle {
+      color: var(--qq-accent-text);
+    }
   }
 }
-.image {
-  flex: none;
-  width: 40%;
-  display: flex;
-  background-position: center;
-  background-size: cover;
-  border-radius: 4px;
-  overflow: hidden;
-  opacity: .9;
-  aspect-ratio: 1 / 1;
 
-  box-shadow: 0 0 2px 0 rgba(0,0,0,.2);
+.coverWrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 10px;
+  overflow: hidden;
+  background-color: var(--qq-cover-fallback-bg);
 }
+
 .img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
+  transition: transform 0.25s ease;
 }
 
-.desc {
-  flex: auto;
-  padding: 2px 15px 2px 7px;
-  overflow: hidden;
-  h4 {
-    font-size: 14px;
-    // height: 2.6em;
-    text-align: justify;
-    line-height: 1.3;
-    .mixin-ellipsis-2();
-  }
+.playBadge {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 10px;
+  background-color: rgba(0, 0, 0, 0.52);
+  color: #FFFFFF;
+  font-size: 11px;
+  backdrop-filter: blur(4px);
 }
-.songlist_info {
+
+.hoverPlayCircle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: -22px 0 0 -22px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: var(--qq-accent);
+  color: var(--qq-play-icon-on-accent);
   display: flex;
-  flex-flow: row nowrap;
-  gap: 15px;
-  margin-top: 8px;
-  font-size: 12px;
-  .mixin-ellipsis-1();
-  text-align: justify;
-  line-height: 1.2;
-  // text-indent: 24px;
-  color: var(--color-font-label);
-  svg {
-    margin-right: 2px;
-  }
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
 }
+
+.meta {
+  padding-top: 8px;
+}
+
+.cardTitle {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--qq-text-primary);
+  line-height: 1.4;
+  transition: color 0.15s ease;
+  .mixin-ellipsis-2();
+}
+
 .author {
-  margin-top: 6px;
+  margin-top: 4px;
   font-size: 12px;
+  color: var(--qq-text-muted);
   .mixin-ellipsis-1();
-  text-align: justify;
-  line-height: 1.3;
-  // text-indent: 24px;
-  color: var(--color-font-label);
 }
-.time {
-  margin-top: 3px;
-  font-size: 12px;
-  .mixin-ellipsis-1();
-  text-align: justify;
-  line-height: 1.3;
-  // text-indent: 24px;
-  color: var(--color-font-label);
-}
+
 .pagination {
   text-align: center;
-  padding: 15px 0;
-  // left: 50%;
-  // transform: translateX(-50%);
+  padding: 22px 0 12px;
 }
+
 .noitem {
   position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
-  width: 100%;
+  inset: 0;
   display: flex;
-  flex-flow: column nowrap;
   justify-content: center;
   align-items: center;
-  // background-color: var(--color-000);
 
   p {
-    font-size: 24px;
-    color: var(--color-font-label);
+    font-size: 16px;
+    color: var(--qq-text-muted);
   }
 }
-
 </style>

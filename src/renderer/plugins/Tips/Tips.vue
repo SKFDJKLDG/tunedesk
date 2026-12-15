@@ -79,20 +79,18 @@ export default {
 
 .tips {
   position: fixed;
-  // transform: scale(1);
-  line-height: 1.2;
+  line-height: 1.4;
   word-wrap: break-word;
-  padding: 4px 5px;
+  padding: 6px 10px;
   z-index: 10001;
   font-size: 12px;
-  // max-width: 80%;
-  color: var(--color-font);
-  border-radius: 3px;
-  background: var(--color-content-background);
+  color: var(--qq-text-primary);
+  border-radius: 8px;
+  background: var(--qq-surface-elevated);
+  border: 1px solid var(--qq-border);
   overflow: hidden;
   pointer-events: none;
-  // text-align: justify;
-  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--qq-shadow-md);
   white-space: pre-wrap;
   box-sizing: border-box;
 }

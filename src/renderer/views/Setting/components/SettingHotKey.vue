@@ -257,20 +257,20 @@ export default {
 }
 .hotKeyItemTitle {
   .mixin-ellipsis-1();
-  padding-bottom: 5px;
-  color: var(--color-font-label);
+  padding-bottom: 6px;
+  color: var(--qq-text-secondary);
   font-size: 12px;
 }
 .hotKeyItemInput {
   width: 100%;
   box-sizing: border-box;
-  // font-family: monospace;
   &:focus {
-    background-color: var(--color-primary-background-active);
+    background-color: var(--qq-accent-soft);
+    border-color: var(--qq-accent);
     text-decoration: none;
   }
   &::placeholder {
-    color: var(--color-200) !important;
+    color: var(--qq-text-muted) !important;
   }
 }
 .hotKeyFailed {

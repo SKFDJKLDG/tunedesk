@@ -31,36 +31,40 @@ export default {
 @import '@renderer/assets/styles/layout.less';
 
 .btn {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: none;
-  border-radius: @form-radius;
+  border-radius: 16px;
   cursor: pointer;
-  padding: 8px 15px;
-  color: var(--color-button-font);
+  padding: 7px 16px;
+  color: var(--qq-text-primary);
   outline: none;
-  transition: background-color 0.2s ease;
-  background-color: var(--color-button-background);
-  font-size: 14px;
+  transition: background-color 0.16s ease, color 0.16s ease;
+  background-color: var(--qq-btn-bg);
+  font-size: 13px;
+  font-weight: 500;
   &[disabled] {
-    opacity: .4;
+    opacity: .42;
     cursor: default;
   }
 
   &.outline {
     background-color: transparent;
+    border: 1px solid var(--qq-border-strong);
   }
 
-  &:hover {
-    background-color: var(--color-button-background-hover);
+  &:hover:not([disabled]) {
+    background-color: var(--qq-btn-hover-bg);
   }
-  &:active {
-    background-color: var(--color-button-background-active);
+  &:active:not([disabled]) {
+    background-color: var(--qq-btn-active-bg);
   }
 }
 
 .min {
-  padding: 3px 8px;
-  font-size: 12px;
+  padding: 5px 12px;
+  font-size: 12.5px;
 }
 
 </style>

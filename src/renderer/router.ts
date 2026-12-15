@@ -62,7 +62,7 @@ const router = createRouter({
         name: 'Setting',
       },
     },
-    { path: '/:pathMatch(.*)*', redirect: '/search' },
+    { path: '/:pathMatch(.*)*', redirect: '/list?id=love' },
   ],
   linkActiveClass: 'active-link',
   linkExactActiveClass: 'exact-active-link',

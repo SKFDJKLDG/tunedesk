@@ -3,7 +3,8 @@ import { sendPlayerStatus, onPlayerAction } from '@renderer/utils/ipc'
 // import store from '@renderer/store'
 
 import { loveList } from '@renderer/store/list/state'
-import { addListMusics, removeListMusics, checkListExistMusic } from '@renderer/store/list/action'
+import { addListMusics, checkListExistMusic } from '@renderer/store/list/action'
+import { userRemoveListMusics } from '@renderer/store/list/userDelete'
 import { playMusicInfo, musicInfo } from '@renderer/store/player/state'
 import { throttle } from '@common/utils'
 import { pause, play, playNext, playPrev } from '@renderer/core/player'
@@ -105,7 +106,7 @@ export default () => {
         break
       case 'unCollect':
         if (!playMusicInfo.musicInfo) return
-        void removeListMusics({ listId: loveList.id, ids: ['progress' in playMusicInfo.musicInfo ? playMusicInfo.musicInfo.metadata.musicInfo.id : playMusicInfo.musicInfo.id] })
+        void userRemoveListMusics({ listId: loveList.id, ids: ['progress' in playMusicInfo.musicInfo ? playMusicInfo.musicInfo.metadata.musicInfo.id : playMusicInfo.musicInfo.id] })
         if (await updateCollectStatus()) sendPlayerStatus({ collect })
         break
       case 'seek': {

@@ -32,6 +32,7 @@ export const setting = shallowReactive<LX.DesktopLyric.Config>({
   'desktopLyric.style.isFontWeightExtended': false,
   'desktopLyric.style.isZoomActiveLrc': true,
   'common.langId': 'zh-cn',
+  'player.lyricLanguage': '',
   'player.isShowLyricTranslation': false,
   'player.isShowLyricRoma': false,
   'player.isSwapLyricTranslationAndRoma': false,

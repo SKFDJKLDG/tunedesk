@@ -2,6 +2,9 @@
 dt#desktop_lyric {{ $t('setting__desktop_lyric') }}
 dd
   .gap-top
+    LyricLanguage(:settings="appSetting" @update="updateSetting")
+    span  在线翻译仅发送纯歌词文本，不发送文件路径、元信息或标识。
+  .gap-top
     base-checkbox(id="setting_desktop_lyric_enable" :model-value="appSetting['desktopLyric.enable']" :label="$t('setting__desktop_lyric_enable')" @update:model-value="updateSetting({ 'desktopLyric.enable': $event })")
   .gap-top
     base-checkbox(id="setting_desktop_lyric_lock" :model-value="appSetting['desktopLyric.isLock']" :label="$t('setting__desktop_lyric_lock')" @update:model-value="updateSetting({ 'desktopLyric.isLock': $event })")
@@ -102,6 +105,8 @@ import { isLinux } from '@common/utils'
 import { appSetting, updateSetting } from '@renderer/store/setting'
 import { useI18n } from '@renderer/plugins/i18n'
 import { pickrTools } from '@renderer/utils/pickrTools'
+
+import LyricLanguage from '@common/LyricLanguage.vue'
 
 const defaultUnplayColors = [
   'rgba(255, 255, 255, 1)',
@@ -255,6 +260,7 @@ const useLyricColor = () => {
 
 export default {
   name: 'SettingDesktopLyric',
+  components: { LyricLanguage },
   setup() {
     const t = useI18n()
 

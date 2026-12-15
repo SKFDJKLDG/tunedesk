@@ -1,6 +1,6 @@
 <template>
   <div :class="[$style.tagList, {[$style.active]: popupVisible}]">
-    <div ref="dom_btn" :class="$style.label" @click.stop="handleShow">
+    <div ref="dom_btn" :class="$style.label" data-testid="qq-taglist-btn" @click.stop="handleShow">
       <span>{{ tagName }}</span>
       <div :class="$style.icon">
         <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" height="100%" viewBox="0 0 451.847 451.847" space="preserve">
@@ -8,12 +8,12 @@
         </svg>
       </div>
     </div>
-    <div :class="$style.popup" :style="popupStyle" :aria-hidden="!popupVisible" @click.stop>
+    <div :class="$style.popup" :style="popupStyle" :aria-hidden="!popupVisible" data-testid="qq-taglist-popup" @click.stop>
       <div :class="$style.list" class="scroll">
-        <div :class="$style.tag" @click="handleToggleTag('')">{{ $t('default') }}</div>
+        <div :class="[$style.tag, { [$style.tagActive]: !props.tagId }]" data-testid="qq-taglist-item" @click="handleToggleTag('')">{{ $t('default') }}</div>
         <dl v-for="tagInfo in list" :key="tagInfo.name">
           <dt :class="$style.type">{{ tagInfo.name }}</dt>
-          <dd v-for="tag in tagInfo.list" :key="tag.id" :class="$style.tag" @click="handleToggleTag(tag.id)">{{ tag.name }}</dd>
+          <dd v-for="tag in tagInfo.list" :key="tag.id" :class="[$style.tag, { [$style.tagActive]: props.tagId == tag.id }]" data-testid="qq-taglist-item" @click="handleToggleTag(tag.id)">{{ tag.name }}</dd>
         </dl>
       </div>
     </div>
@@ -91,7 +91,7 @@ const setTagPopupWidth = () => {
   }, 50)
 }
 
-const dom_btn = ref<HTMLElement | null>(null)
+const dom_btn = ref(null)
 const popupVisible = ref(false)
 const handleShow = () => popupVisible.value = !popupVisible.value
 const handleHide = (evt) => {
@@ -140,18 +140,19 @@ onBeforeUnmount(() => {
 }
 
 .label {
-  padding: 8px 15px;
-  // background-color: var(--color-button-background);
-  transition: color @transition-normal;
-  // border-top: 2px solid @color-tab-border-bottom;
-  // border-left: 2px solid @color-tab-border-bottom;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 16px;
+  background-color: var(--qq-btn-bg);
+  transition: background-color 0.15s ease, color 0.15s ease;
   box-sizing: border-box;
   text-align: center;
-  // border-top-left-radius: 3px;
-  color: var(--color-font);
+  color: var(--qq-text-primary);
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
-
-  display: flex;
+  display: inline-flex;
+  align-items: center;
 
   span {
     flex: auto;
@@ -160,18 +161,16 @@ onBeforeUnmount(() => {
     flex: none;
     margin-left: 7px;
     line-height: 0;
+    color: var(--qq-text-muted);
     svg {
-      width: .8em;
-      transition: transform .2s ease;
+      width: 0.75em;
+      transition: transform 0.2s ease;
       transform: rotate(0);
     }
   }
 
   &:hover {
-    color: var(--color-primary-font-hover);
-  }
-  &:active {
-    color: var(--color-primary-font-active);
+    background-color: var(--qq-btn-hover-bg);
   }
 }
 
@@ -179,59 +178,69 @@ onBeforeUnmount(() => {
   position: absolute;
   top: 100%;
   width: 645px;
-  left: 8px;
-  margin-top: 12px;
-  border-radius: 4px;
-  background-color: var(--color-content-background);
+  max-width: 720px;
+  left: 0;
+  margin-top: 10px;
+  border-radius: 12px;
+  background-color: var(--qq-surface-elevated);
+  border: 1px solid var(--qq-border);
   opacity: 0;
-  transform: scale(.95, .8);
+  transform: scale(0.96, 0.9);
   transform-origin: 0 0 0;
-  transition: .25s ease;
+  transition: 0.2s ease;
   transition-property: transform, opacity;
-  max-height: 250px;
-  z-index: 10;
+  max-height: 360px;
+  z-index: 40;
   pointer-events: none;
-  filter: drop-shadow(0px 0px 4px rgba(0, 0, 0, .15));
+  box-shadow: var(--qq-shadow-lg);
   display: flex;
 
   &:before {
     content: " ";
     position: absolute;
-    top: -6px;
-    left: 20px;
+    top: -7px;
+    left: 24px;
     width: 0;
     height: 0;
-    border-left: 8px solid transparent;
-    border-right: 8px solid transparent;
-    border-bottom: 8px solid var(--color-content-background);
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+    border-bottom: 7px solid var(--qq-surface-elevated);
   }
 }
 .list {
-  padding: 10px;
+  padding: 14px 16px;
   box-sizing: border-box;
-  // box-shadow: 0 0 4px rgba(0, 0, 0, .2);
+  width: 100%;
 }
 
 .type {
-  padding-top: 10px;
-  padding-bottom: 3px;
-  color: var(--color-font-label);
+  padding-top: 12px;
+  padding-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--qq-text-muted);
 }
 
 .tag {
   display: inline-block;
-  margin: 5px;
-  background-color: var(--color-button-background);
-  padding: 8px 10px;
-  border-radius: @radius-progress-border;
-  transition: background-color @transition-normal;
+  margin: 4px;
+  background-color: var(--qq-btn-bg);
+  color: var(--qq-text-primary);
+  padding: 6px 12px;
+  border-radius: 99px;
+  font-size: 12.5px;
+  transition: background-color 0.14s ease, color 0.14s ease;
   cursor: pointer;
+
   &:hover {
-    background-color: var(--color-button-background-hover);
+    background-color: var(--qq-btn-hover-bg);
   }
-  &:active {
-    background-color: var(--color-button-background-active);
-  }
+}
+
+.tagActive {
+  background-color: var(--qq-accent-soft) !important;
+  color: var(--qq-accent-text) !important;
+  font-weight: 600;
 }
 
 </style>

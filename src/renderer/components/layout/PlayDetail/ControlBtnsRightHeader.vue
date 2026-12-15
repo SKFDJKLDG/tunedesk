@@ -1,146 +1,60 @@
-<template lang="pug">
-div(:class="$style.header")
-  div(ref="dom_btns" :class="$style.controBtn")
-    button(ref="dom_hide_btn" type="button" :class="$style.hide" :aria-label="$t('player__hide_detail_tip')" ignore-tip :title="$t('player__hide_detail_tip')" @click="hide")
-      svg(:class="$style.controBtnIcon" version="1.1" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" height="35%" viewBox="0 0 30.727 30.727" space="preserve")
-        use(xlink:href="#icon-window-hide")
-    button(ref="dom_fullscreen_btn" type="button" :class="$style.fullscreenExit" :aria-label="$t('fullscreen_exit')" ignore-tip :title="$t('fullscreen_exit')" @click="fullscreenExit")
-      svg(:class="$style.controBtnIcon" version="1.1" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" height="60%")
-        use(xlink:href="#icon-fullscreen-exit")
-    button(type="button" :class="$style.min" :aria-label="$t('min')" ignore-tip :title="$t('min')" @click="minWindow")
-      svg(:class="$style.controBtnIcon" version="1.1" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" height="60%" viewBox="0 0 24 24" space="preserve")
-        use(xlink:href="#icon-window-minimize-2")
+<template>
+  <header :class="$style.header">
+    <button type="button" data-testid="qq-collapse-lyrics" :class="$style.collapseBtn" :title="$t('player__hide_detail_tip')" @click="hide">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 9 12 15 18 9" />
+      </svg>
+    </button>
 
-    //- button(type="button" :class="$style.max" @click="max")
-    button(type="button" :class="$style.close" :aria-label="$t('close')" ignore-tip :title="$t('close')" @click="closeWindow")
-      svg(:class="$style.controBtnIcon" version="1.1" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" height="60%" viewBox="0 0 24 24" space="preserve")
-        use(xlink:href="#icon-window-close-2")
+    <ControlBtns :class="$style.controls" />
+  </header>
 </template>
 
-
-<script setup>
-import { onMounted, onBeforeUnmount, ref, useCssModule } from '@common/utils/vueTools'
-import { isFullscreen } from '@renderer/store'
+<script setup lang="ts">
+import ControlBtns from '../Toolbar/ControlBtns.vue'
 import { setShowPlayerDetail } from '@renderer/store/player/action'
-import { closeWindow, minWindow, setFullScreen } from '@renderer/utils/ipc'
 
-const dom_btns = ref()
-const cssModule = useCssModule()
-
-const handle_focus = () => {
-  if (!dom_btns.value) return
-  for (const node of dom_btns.value.childNodes) {
-    if (node.tagName != 'BUTTON') continue
-    node.classList.remove(cssModule.hover)
-  }
-}
-const getBtnEl = (el) => el.tagName == 'BUTTON' || !el ? el : getBtnEl(el.parentNode)
-const handle_mouseover = (event) => {
-  const btn = getBtnEl(event.target)
-  if (!btn) return
-  btn.classList.add(cssModule.hover)
-}
-const handle_mouseout = (event) => {
-  const btn = getBtnEl(event.target)
-  if (!btn) return
-  btn.classList.remove(cssModule.hover)
-}
-
-
-onMounted(() => {
-  window.app_event.on('focus', handle_focus)
-  dom_btns.value.addEventListener('mouseover', handle_mouseover)
-  dom_btns.value.addEventListener('mouseout', handle_mouseout)
-})
-onBeforeUnmount(() => {
-  window.app_event.off('focus', handle_focus)
-  dom_btns.value.removeEventListener('mouseover', handle_mouseover)
-  dom_btns.value.removeEventListener('mouseout', handle_mouseout)
-})
-
-const dom_hide_btn = ref()
 const hide = () => {
-  dom_hide_btn.value?.classList.remove(cssModule.hover)
   setShowPlayerDetail(false)
 }
-const dom_fullscreen_btn = ref()
-const fullscreenExit = () => {
-  dom_fullscreen_btn.value?.classList.remove(cssModule.hover)
-  void setFullScreen(false).then((fullscreen) => {
-    isFullscreen.value = fullscreen
-  })
-}
-
 </script>
-
 
 <style lang="less" module>
 @import '@renderer/assets/styles/layout.less';
 
-@control-btn-width: @height-toolbar * .26;
-
-:global(.fullscreen) {
-  .header {
-    -webkit-app-region: no-drag;
-    align-self: flex-start;
-    .controBtn {
-      .close, .min {
-        display: none;
-      }
-      .fullscreenExit {
-        display: flex;
-      }
-    }
-  }
-}
 .header {
-  position: relative;
-  flex: 0 0 @height-toolbar;
+  flex: none;
+  height: 56px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   -webkit-app-region: drag;
-  width: 100%;
-  align-self: flex-start;
+}
 
-  .controBtn {
-    position: absolute;
-    top: 0;
-    display: flex;
-    -webkit-app-region: no-drag;
+.collapseBtn {
+  -webkit-app-region: no-drag;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.78);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
 
-    button {
-      display: flex;
-      position: relative;
-      background: none;
-      border: none;
-      outline: none;
-      padding: 1px;
-      cursor: pointer;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .fullscreenExit {
-      display: none;
-    }
-  }
-
-  .controBtn {
-    right: 0;
-    button {
-      width: 46px;
-      height: 30px;
-      color: var(--color-font-label);
-      transition: background-color 0.2s ease-in-out;
-
-      &.hover {
-        background-color: var(--color-button-background-hover);
-
-        &.close {
-          background-color: var(--color-btn-close);
-        }
-      }
-    }
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #FFFFFF;
   }
 }
 
+.controls {
+  --qq-text-secondary: rgba(255, 255, 255, 0.78);
+  --qq-text-primary: #fff;
+  --qq-btn-bg: rgba(255, 255, 255, 0.12);
+}
 </style>

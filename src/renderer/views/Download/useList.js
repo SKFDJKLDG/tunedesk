@@ -2,6 +2,7 @@ import { computed, watch, ref, onBeforeUnmount } from '@common/utils/vueTools'
 import { isFullscreen } from '@renderer/store'
 import { getFontSizeWithScreen } from '@renderer/utils'
 import { appSetting } from '@renderer/store/setting'
+import { pruneSelection, toggleItemSelection, toggleSelectAllVisible } from '@renderer/utils/batchSelect'
 
 const useKeyEvent = ({ listRef, handleSelectAllData }) => {
   const keyEvent = {
@@ -45,20 +46,29 @@ const useKeyEvent = ({ listRef, handleSelectAllData }) => {
   return keyEvent
 }
 
-export default ({ listRef, list, listAll }) => {
+export default ({ listRef, list, listAll, activeTab }) => {
   const selectedList = ref([])
 
   let lastSelectIndex = -1
   const listItemHeight = computed(() => {
-    return Math.ceil((isFullscreen.value ? getFontSizeWithScreen() : appSetting['common.fontSize']) * 2.3)
+    return Math.ceil((isFullscreen.value ? getFontSizeWithScreen() : appSetting['common.fontSize']) * 3.625)
   })
 
   const removeAllSelect = () => {
     selectedList.value = []
+    lastSelectIndex = -1
   }
   const handleSelectAllData = () => {
     removeAllSelect()
     selectedList.value = [...list.value]
+  }
+  const toggleSelectAll = () => {
+    selectedList.value = toggleSelectAllVisible(list.value, selectedList.value)
+    lastSelectIndex = -1
+  }
+  const toggleItemSelect = (item) => {
+    if (!item) return
+    selectedList.value = toggleItemSelection(selectedList.value, item)
   }
   const keyEvent = useKeyEvent({ handleSelectAllData, listRef })
 
@@ -96,12 +106,41 @@ export default ({ listRef, list, listAll }) => {
     }
   }
 
-  watch(listAll, removeAllSelect)
+  const handleBatchRowSelect = clickIndex => {
+    if (keyEvent.isShiftDown) {
+      handleSelectData(clickIndex)
+      return
+    }
+    lastSelectIndex = clickIndex
+    toggleItemSelect(list.value[clickIndex])
+  }
+
+  watch(list, (newList) => {
+    if (!selectedList.value.length) return
+    const next = pruneSelection(newList, selectedList.value)
+    if (next.length !== selectedList.value.length || next.some((item, idx) => item !== selectedList.value[idx])) {
+      selectedList.value = next
+    }
+  })
+
+  if (activeTab) {
+    watch(activeTab, () => {
+      lastSelectIndex = -1
+    })
+  }
+
+  watch(listAll, () => {
+    if (!selectedList.value.length) return
+    selectedList.value = pruneSelection(list.value, selectedList.value)
+  })
 
   return {
     selectedList,
     listItemHeight,
     removeAllSelect,
     handleSelectData,
+    handleBatchRowSelect,
+    toggleSelectAll,
+    toggleItemSelect,
   }
 }

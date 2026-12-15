@@ -14,14 +14,12 @@ const visible = ref(false)
 const dom_btn = ref<HTMLElement | null>(null)
 
 const handleShowPopup = (evt: MouseEvent) => {
-  if (visible.value) {
-    evt.stopPropagation()
-    handlMsLeave()
-  } else handlMsEnter()
-  // setTimeout(() => {
-  //   // if (!)
-  //   visible.value = !visible.value
-  // }, 50)
+  evt.stopPropagation()
+  if (timeout) {
+    clearTimeout(timeout)
+    timeout = null
+  }
+  visible.value = !visible.value
 }
 
 let timeout: number | null = null

@@ -1,6 +1,6 @@
 <template>
   <material-modal :show="props.modelValue" teleport="#view" width="60%" @close="emit('update:model-value', $event)" @after-enter="$refs.input.focus()">
-    <main class="scroll" :class="$style.main">
+    <main class="scroll" :class="$style.main" data-testid="qq-open-list-modal">
       <h2>{{ $t('songlist__import_input_title') }}</h2>
       <div :class="$style.inputContent">
         <base-selection v-model="source" :class="$style.select" :list="props.sourceList" item-key="id" item-name="name" />
@@ -82,88 +82,61 @@ const handleSubmit = () => {
 @import '@renderer/assets/styles/layout.less';
 
 .main {
-  padding: 0 15px;
-  // max-width: 530px;
-  // min-width: 300px;
+  padding: 20px 24px 20px;
   display: flex;
   flex-flow: column nowrap;
   min-height: 0;
-  // max-height: 100%;
-  // overflow: hidden;
+  gap: 14px;
+  color: var(--qq-text-primary);
+
   h2 {
-    font-size: 14px;
-    color: var(--color-font);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--qq-text-primary);
     line-height: 1.3;
     word-break: break-all;
-    // text-align: center;
-    padding: 15px 0 8px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--qq-border);
   }
 }
 .inputContent {
   display: flex;
   flex-flow: row nowrap;
+  gap: 8px;
 }
 .select {
   width: auto;
-  :global {
-    .label-content {
-      height: 100%;
-      border-top-right-radius: 0;
-      border-bottom-right-radius: 0;
-    }
-
-    .selection-list {
-      li {
-        // background-color: var(--color-main-background);
-        text-align: center;
-        line-height: 32px;
-        font-size: 13px;
-        &:hover {
-          background-color: var(--color-button-background-hover);
-        }
-        &:active {
-          background-color: var(--color-button-background-active);
-        }
-      }
-    }
-  }
+  min-width: 112px;
 }
 .input {
   flex: auto;
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
-  // width: 100%;
-  // height: 26px;
-  padding: 8px 8px;
-  color: var(--color-font);
+  padding: 8px 12px;
+  color: var(--qq-text-primary);
 }
 .footer {
-  margin: 50px 0 15px;
+  margin-top: 8px;
   display: flex;
   flex-flow: row nowrap;
   align-items: flex-end;
+  gap: 16px;
 }
 
 .tips {
   flex: auto;
   font-size: 12px;
-  color: var(--color-font);
-  line-height: 1.5;
+  color: var(--qq-text-muted);
+  line-height: 1.6;
   ul {
     list-style: decimal;
-    padding-left: 15px;
+    padding-left: 16px;
   }
 }
 
 .btn {
-  // box-sizing: border-box;
-  // margin-left: 15px;
-  // margin-bottom: 15px;
-  // height: 36px;
-  // line-height: 36px;
-  // padding: 0 10px !important;
-  min-width: 80px;
-  // .mixin-ellipsis-1();
+  min-width: 90px;
+  background-color: var(--qq-accent) !important;
+  color: var(--qq-play-icon-on-accent) !important;
+  font-weight: 600;
 }
 
 

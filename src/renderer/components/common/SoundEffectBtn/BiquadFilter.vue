@@ -111,7 +111,7 @@ onMounted(() => {
     position: absolute;
     left: 50%;
     height: 100%;
-    border-left: 1px dashed var(--color-primary-light-100-alpha-700);
+    border-left: 1px solid var(--qq-border);
   }
 }
 .eqItem {
@@ -135,12 +135,15 @@ onMounted(() => {
   flex: none;
   width: 40px;
   font-size: 12px;
+  color: var(--qq-text-secondary);
   text-align: center;
 }
 .value {
   flex: none;
   width: 40px;
   font-size: 12px;
+  color: var(--qq-text-muted);
+  font-variant-numeric: tabular-nums;
   text-align: center;
 }
 .footer {

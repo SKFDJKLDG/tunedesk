@@ -5,6 +5,7 @@ import { musicInfo } from '@renderer/store/player/state'
 // import { getList } from '@renderer/store/utils'
 import { getNextPlayMusicInfo, resetRandomNextMusicInfo } from '@renderer/core/player'
 import { getMusicUrl } from '@renderer/core/music'
+import { userApi } from '@renderer/store'
 import { appSetting } from '@renderer/store/setting'
 
 let audio: HTMLAudioElement
@@ -13,7 +14,6 @@ const initAudio = () => {
   audio = new Audio()
   audio.controls = false
   audio.preload = 'auto'
-  audio.crossOrigin = 'anonymous'
   audio.muted = true
   audio.volume = 0
   audio.autoplay = true
@@ -57,6 +57,7 @@ const resetPreloadInfo = () => {
   preloadMusicInfo.isLoading = false
 }
 const preloadNextMusicUrl = async(curTime: number) => {
+  if (userApi.list.length) return
   if (preloadMusicInfo.isLoading || curTime - preloadMusicInfo.preProgress < 3) return
   preloadMusicInfo.isLoading = true
   console.log('preload next music url')

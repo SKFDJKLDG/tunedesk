@@ -236,104 +236,70 @@ export default {
 .search {
   position: absolute;
   width: 100%;
-  border-radius: 4px;
-  transition: box-shadow .4s ease, background-color @transition-normal;
+  border-radius: 12px;
+  transition: box-shadow 0.25s ease, background-color @transition-normal;
   display: flex;
   flex-flow: column nowrap;
-  background-color: var(--color-primary-light-600-alpha-100);
-  box-shadow: 0 1px 2px rgba(0,0,0,0.07),
-                0 2px 4px rgba(0,0,0,0.07),
-                0 4px 8px rgba(0,0,0,0.07),
-                0 8px 16px rgba(0,0,0,0.07),
-                0 16px 32px rgba(0,0,0,0.07),
-                0 32px 64px rgba(0,0,0,0.07);
+  background-color: var(--qq-surface-elevated);
+  border: 1px solid var(--qq-border);
+  box-shadow: var(--qq-shadow-lg);
+  overflow: hidden;
 
-  &.active {
-    .form {
-      input {
-        border-bottom-left-radius: 0;
-
-      }
-      button {
-        border-bottom-right-radius: 0;
-      }
-    }
-  }
   .form {
     display: flex;
-    height: @height-toolbar * 0.52;
+    height: 40px;
     position: relative;
     input {
       flex: auto;
-      // border: 1px solid;
-      border-top-left-radius: 4px;
-      border-bottom-left-radius: 4px;
       background-color: transparent;
-      // border-bottom: 2px solid var(--color-primary);
-      // border-color: var(--color-primary);
       border: none;
-
       outline: none;
-      // height: @height-toolbar * .7;
-      padding: 0 5px;
+      padding: 0 14px;
       overflow: hidden;
       font-size: 13.5px;
-      line-height: @height-toolbar * 0.52 + 5px;
+      color: var(--qq-text-primary);
       &::placeholder {
-        color: var(--color-button-font);
-        font-size: .98em;
+        color: var(--qq-text-muted);
       }
     }
     button {
       flex: none;
       border: none;
-      // background-color: @color-search-form-background;
       background-color: transparent;
       outline: none;
-      border-top-right-radius: 4px;
-      border-bottom-right-radius: 4px;
       cursor: pointer;
       height: 100%;
-      padding: 6px 9px;
-      color: var(--color-button-font);
-      transition: background-color .2s ease;
-      opacity: 0.8;
+      padding: 0 12px;
+      color: var(--qq-text-muted);
+      transition: background-color 0.15s ease, color 0.15s ease;
 
       &:hover {
-        background-color: var(--color-button-background-hover);
-      }
-      &:active {
-        background-color: var(--color-button-background-active);
+        background-color: var(--qq-btn-bg);
+        color: var(--qq-text-primary);
       }
     }
   }
   .list {
-    // background-color: @color-search-form-background;
     font-size: 13px;
-    transition: .3s ease;
+    transition: height 0.2s ease;
     height: 0;
-    transition-property: height;
     position: relative;
     scroll-behavior: smooth;
+    border-top: 1px solid var(--qq-border);
 
     li {
       position: relative;
       cursor: pointer;
-      padding: 8px 5px;
-      transition: background-color .2s ease;
-      line-height: 1.3;
-      // overflow: hidden;
+      padding: 9px 14px;
+      transition: background-color 0.14s ease;
+      line-height: 1.35;
+      color: var(--qq-text-primary);
       display: flex;
       flex-flow: row nowrap;
 
       &.select {
-        background-color: var(--color-primary-dark-100-alpha-700);
+        background-color: var(--qq-row-hover-bg);
       }
-      border-radius: 4px;
-      // &:last-child {
-      //   border-bottom-left-radius: 4px;
-      //   border-bottom-right-radius: 4px;
-      // }
     }
   }
 }

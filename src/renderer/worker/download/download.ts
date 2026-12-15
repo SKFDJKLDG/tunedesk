@@ -69,7 +69,7 @@ const createTask = async(downloadInfo: LX.Download.ListItem, savePath: string, s
     })
     return
   }
-  if (!tasks.has(downloadInfo.id)) return
+  if (tasks.get(downloadInfo.id) !== downloadInfo) return
 
   if (downloadInfo.downloaded == 0) {
     if (skipExistFile) {
@@ -98,6 +98,7 @@ const createTask = async(downloadInfo: LX.Download.ListItem, savePath: string, s
     }
   }
 
+  if (tasks.get(downloadInfo.id) !== downloadInfo) return
   const downloadOptions: DownloadOptions = {
     url: downloadInfo.metadata.url ?? '',
     path: savePath,
@@ -284,19 +285,12 @@ export const startTask = async(downloadInfo: LX.Download.ListItem, savePath: str
 
 export const pauseTask = async(id: string) => {
   const dl = dls.get(id)
-  if (dl) {
-    dls.delete(id)
-    tasks.delete(id)
-    taskActions.delete(id)
-    tryNum.delete(id)
-
-    try {
-      await dl.stop()
-    } catch (e) {
-      console.log(e)
-    }
-  }
-  // commit('setStatus', { downloadInfo: downloadInfo, status: DOWNLOAD_STATUS.PAUSE })
+  tasks.delete(id)
+  taskActions.delete(id)
+  tryNum.delete(id)
+  if (!dl) return
+  await dl.stop()
+  if (dls.get(id) === dl) dls.delete(id)
 }
 
 export const removeTask = async(id: string) => {

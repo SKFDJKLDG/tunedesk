@@ -12,7 +12,7 @@ import {
 } from '@common/utils/vueTools'
 import { useRouter, useRoute } from '@common/utils/vueRouter'
 import { appSetting } from '@renderer/store/setting'
-import { searchText as _searchText } from '@renderer/store/search/state'
+import { historyList, searchText as _searchText } from '@renderer/store/search/state'
 import { setSearchText } from '@renderer/store/search/action'
 import { getSearchSetting } from '@renderer/utils/data'
 
@@ -45,15 +45,21 @@ export default {
     })
 
 
+    const showHistory = () => {
+      tipList.value = appSetting['search.isShowHistorySearch'] ? historyList.slice(0, 8) : []
+    }
     const tipSearch = debounce(async() => {
-      if (searchText.value === '' && prevTempSearchSource) {
-        tipList.value = []
-        music[prevTempSearchSource].tipSearch.cancelTipSearch()
+      if (!isFocused) return
+      if (!searchText.value) {
+        showHistory()
+        if (prevTempSearchSource) music[prevTempSearchSource].tipSearch.cancelTipSearch()
         return
       }
+      const query = searchText.value
       const { temp_source } = await getSearchSetting()
       prevTempSearchSource ||= temp_source
       music[prevTempSearchSource].tipSearch.search(searchText.value).then(list => {
+        if (!isFocused || searchText.value !== query) return
         tipList.value = list
       }).catch(() => {})
     }, 50)
@@ -64,7 +70,9 @@ export default {
     }
 
     const handleSearch = () => {
+      isFocused = false
       visibleList.value &&= false
+      tipList.value = []
       if (!searchText.value && route.path != '/search') {
         setSearchText('')
         return
@@ -85,6 +93,7 @@ export default {
           isFocused = true
           visibleList.value ||= true
           if (searchText.value) handleTipSearch()
+          else showHistory()
           break
         case 'blur':
           isFocused = false

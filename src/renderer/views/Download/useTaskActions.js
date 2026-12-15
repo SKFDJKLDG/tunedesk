@@ -66,6 +66,22 @@ export default ({ list, selectedList, removeAllSelect }) => {
     }
   }
 
+  const handleBatchStartTasks = async(tasks) => {
+    if (!tasks?.length) return
+    await startDownloadTasks([...tasks])
+  }
+
+  const handleBatchPauseTasks = async(tasks) => {
+    if (!tasks?.length) return
+    await pauseDownloadTasks([...tasks])
+  }
+
+  const handleBatchRemoveTasks = async(tasks) => {
+    if (!tasks?.length) return
+    await removeDownloadTasks(tasks.map(m => m.id))
+    removeAllSelect()
+  }
+
   const handleOpenFile = async(index) => {
     const task = list.value[index]
     if (!checkPath(task.metadata.filePath)) return
@@ -78,6 +94,9 @@ export default ({ list, selectedList, removeAllSelect }) => {
     handleStartTask,
     handlePauseTask,
     handleRemoveTask,
+    handleBatchStartTasks,
+    handleBatchPauseTasks,
+    handleBatchRemoveTasks,
     handleOpenFile,
   }
 }

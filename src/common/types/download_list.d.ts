@@ -14,7 +14,7 @@ declare global {
       | 'error'
       | 'completed'
 
-      type FileExt = 'mp3' | 'flac' | 'wav' | 'ape'
+      type FileExt = 'm4a' | 'aac' | 'ogg' | 'mp3' | 'flac' | 'wav' | 'ape'
 
       interface ProgressInfo {
         progress: number
@@ -41,6 +41,19 @@ declare global {
         error?: keyof Message
         message?: string
       }>
+
+      type DeleteRequest = { kind: 'songs', listId: string, ids: string[] } | { kind: 'clear' | 'lists', ids: string[] }
+      interface DeletePlan {
+        token: string
+        ids: string[]
+        filePaths: string[]
+        failed: boolean
+      }
+      interface DeleteResult {
+        removed: string[]
+        count: number
+        failed: boolean
+      }
 
       interface ListItem {
         id: string

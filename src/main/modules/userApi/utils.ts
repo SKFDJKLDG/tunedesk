@@ -50,6 +50,18 @@ export const getUserApis = (): LX.UserApi.UserApiInfo[] => {
   return userApis
 }
 
+export const replaceSources = (rows: LX.UserApi.UserApiInfoFull[]) => {
+  getStore(STORE_NAMES.USER_API).set('userApis', rows)
+  scripts.clear()
+  userApis = rows.map(({ script, ...info }) => {
+    scripts.set(info.id, script)
+    return info
+  })
+  return userApis
+}
+
+export const storedSources = () => getUserApis().map(api => ({ ...api, script: scripts.get(api.id)! }))
+
 const INFO_NAMES = {
   name: 24,
   description: 36,

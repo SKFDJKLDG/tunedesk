@@ -1,6 +1,6 @@
 <template>
   <material-popup-btn :class="$style.btnContent">
-    <button :class="[$style.btn, { [$style.active]: playbackRate != 1 }]" :aria-label="`${$t('player__playback_rate')}${playbackRate}x`">
+    <button type="button" :class="[$style.btn, { [$style.active]: playbackRate != 1 }]" :aria-label="`${$t('player__playback_rate')}${playbackRate}x`" data-testid="qq-rate-btn">
       <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" width="100%" viewBox="0 0 24 24" space="preserve">
         <use xlink:href="#icon-plex" />
       </svg>
@@ -60,29 +60,26 @@ const updatePreservesPitch = (enabled) => {
 
 .btn {
   position: relative;
-  // color: var(--color-button-font);
+  color: inherit;
   justify-content: center;
   align-items: center;
-  transition: color @transition-normal;
+  transition: color 0.15s ease, background-color 0.15s ease;
   cursor: pointer;
   background-color: transparent;
   border: none;
-  width: 24px;
+  border-radius: 6px;
+  width: 26px;
+  height: 26px;
   display: flex;
   flex-flow: column nowrap;
-  padding: 0;
+  padding: 4px;
 
   svg {
     transition: opacity @transition-fast;
-    opacity: .5;
-    // filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.2));
+    opacity: 0.78;
   }
   &:hover {
-    svg {
-      opacity: .9;
-    }
-  }
-  &:active {
+    background-color: var(--qq-btn-bg);
     svg {
       opacity: 1;
     }
@@ -90,8 +87,8 @@ const updatePreservesPitch = (enabled) => {
 
   &.active {
     svg {
-      color: var(--color-primary);
-      opacity: .8;
+      color: var(--qq-accent);
+      opacity: 1;
     }
   }
 }
@@ -99,9 +96,10 @@ const updatePreservesPitch = (enabled) => {
 .setting {
   display: flex;
   flex-flow: column nowrap;
-  padding: 2px 3px;
-  gap: 8px;
-  width: 300px;
+  padding: 4px;
+  gap: 10px;
+  width: 280px;
+  color: var(--qq-text-primary);
 }
 
 .info {
@@ -110,8 +108,10 @@ const updatePreservesPitch = (enabled) => {
   justify-content: space-between;
   align-items: center;
   font-size: 13px;
+  font-weight: 600;
   span {
     line-height: 1.2;
+    font-variant-numeric: tabular-nums;
   }
 }
 .control {

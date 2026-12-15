@@ -1,3 +1,6 @@
+import { language, translationStatus } from '@common/lyricLanguage'
+import { WIN_MAIN_RENDERER_EVENT_NAME } from '@common/ipcNames'
+import { rendererInvoke } from '@common/rendererIpc'
 import Lyric from '@common/utils/lyric-font-player'
 import { getAnalyser, getCurrentTime as getPlayerCurrentTime } from '@renderer/plugins/player'
 import { lyric, setLines, setOffset, setTempOffset, setText } from '@renderer/store/player/lyric'
@@ -54,7 +57,8 @@ const handleDesktopLyricMessage = (action: LX.DesktopLyric.WinMainActions) => {
           name: musicInfo.name,
           album: musicInfo.album,
           lrc: musicInfo.lrc,
-          tlrc: musicInfo.tlrc,
+          translationStatus: translationStatus.value,
+          tlrc: displayTranslation(),
           rlrc: musicInfo.rlrc,
           lxlrc: musicInfo.lxlrc,
           // pic: musicInfo.pic,
@@ -63,6 +67,7 @@ const handleDesktopLyricMessage = (action: LX.DesktopLyric.WinMainActions) => {
           played_time: getCurrentTime(),
         },
       })
+      if (lyric.tempOffset) sendDesktopLyricInfo({ action: 'set_offset', data: lyric.tempOffset })
       break
     case 'get_status':
       sendDesktopLyricInfo({
@@ -147,6 +152,7 @@ export const setLyricOffset = (offset: number) => {
 
 export const setPlaybackRate = (rate: number) => {
   lrc.setPlaybackRate(rate)
+  if (lyric.tempOffset) lrc.setOffset(lyric.tempOffset)
 
   if (isPlay.value) {
     setTimeout(() => {
@@ -156,12 +162,34 @@ export const setPlaybackRate = (rate: number) => {
   }
 }
 
+let translated = ''
+let generation = 0
+const displayTranslation = () => language(appSetting) == 'platform' ? musicInfo.tlrc : translated
+
+export const refreshTranslation = () => {
+  const token = ++generation
+  const target = language(appSetting)
+  const { id, lrc, tlrc } = musicInfo
+  translated = ''
+  const online = !!id && !!lrc && !['off', 'platform'].includes(target)
+  translationStatus.value = online ? '翻译中…' : target == 'platform' && lrc && !tlrc ? '暂无译文' : ''
+  const params = { id: id ?? '', source: online ? lrc : '', platform: tlrc ?? '', target }
+  void rendererInvoke<typeof params, string>(WIN_MAIN_RENDERER_EVENT_NAME.translateLyrics, params).catch(() => '').then(result => {
+    if (!online || token != generation || target != language(appSetting) || id != musicInfo.id || lrc != musicInfo.lrc) return
+    translated = result
+    translationStatus.value = result ? '' : '翻译暂不可用'
+    setLyric()
+  })
+  if (lrc) setLyric()
+}
+
 export const setLyric = () => {
   if (!musicInfo.id) return
   if (musicInfo.lrc) {
     const extendedLyrics = []
     if (appSetting['player.isShowLyricRoma'] && musicInfo.rlrc) extendedLyrics.push(musicInfo.rlrc)
-    if (appSetting['player.isShowLyricTranslation'] && musicInfo.tlrc) extendedLyrics.push(musicInfo.tlrc)
+    const translation = displayTranslation()
+    if (appSetting['player.isShowLyricTranslation'] && translation) extendedLyrics.push(translation)
     if (appSetting['player.isSwapLyricTranslationAndRoma']) extendedLyrics.reverse()
 
     lrc.setLyric(
@@ -172,11 +200,13 @@ export const setLyric = () => {
       action: 'set_lyric',
       data: {
         lrc: musicInfo.lrc,
-        tlrc: musicInfo.tlrc,
+        translationStatus: translationStatus.value,
+        tlrc: displayTranslation(),
         rlrc: musicInfo.rlrc,
         lxlrc: musicInfo.lxlrc,
       },
     })
+    if (appSetting['playDetail.offset']) setLyricOffset(lyric.offset + appSetting['playDetail.offset'])
   }
 
   if (isPlay.value) {
@@ -231,7 +261,8 @@ export const sendInfo = () => {
       name: musicInfo.name,
       album: musicInfo.album,
       lrc: musicInfo.lrc,
-      tlrc: musicInfo.tlrc,
+      translationStatus: translationStatus.value,
+      tlrc: displayTranslation(),
       rlrc: musicInfo.rlrc,
       lxlrc: musicInfo.lxlrc,
       // pic: musicInfo.pic,

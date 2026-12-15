@@ -1,6 +1,7 @@
 @import './reset.less';
 @import './animate.less';
 @import './layout.less';
+@import './qq-tokens.less';
 
 *, *::after, *::before {
 	-webkit-user-drag: none;
@@ -427,24 +428,21 @@ input, textarea {
   &::-webkit-scrollbar {
     width: 6px;
     height: 6px;
-    background-color: rgba(0, 0, 0, 0);
+    background-color: transparent;
   }
   &::-webkit-scrollbar-track {
-    background-color: var(--color-primary-light-100-alpha-800);
+    background-color: transparent;
     border-radius: 3px;
-    // background-color: rgba(0, 0, 0, 0.1);
   }
   &::-webkit-scrollbar-thumb {
     border-radius: 3px;
-    background-color: var(--color-primary-alpha-600);
-    // background-color: rgba(0, 0, 0, 0.2);
-    transition: background-color 0.4s ease;
+    background-color: var(--qq-scrollbar-thumb);
+    transition: background-color 0.25s ease;
   }
   &::-webkit-scrollbar-thumb:hover {
     border-radius: 3px;
-    background-color: var(--color-primary-alpha-400);
-    // background-color: rgba(0, 0, 0, 0.4);
-    transition: background-color 0.4s ease;
+    background-color: var(--qq-scrollbar-thumb-hover);
+    transition: background-color 0.25s ease;
   }
 }
 
@@ -615,4 +613,19 @@ table {
 .play-active-leave-to {
   transform: scale(0.3);
   opacity: 0;
+}
+
+input[type=checkbox]:not([aria-hidden]) {
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border: 1px solid var(--qq-text-muted);
+  border-radius: 4px;
+  cursor: pointer;
+  vertical-align: middle;
+  &:checked { background: var(--qq-accent); border-color: transparent; }
+  &:checked::after { content: "✓"; color: white; font: bold 12px/1 sans-serif; }
+  &:disabled { opacity: .45; }
 }

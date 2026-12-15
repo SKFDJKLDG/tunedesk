@@ -38,7 +38,8 @@
 <script>
 import { ref, watch, computed, markRawList } from '@common/utils/vueTools'
 import { playList } from '@renderer/core/player'
-import { getListMusics, removeListMusics } from '@renderer/store/list/action'
+import { getListMusics } from '@renderer/store/list/action'
+import { userRemoveListMusics } from '@renderer/store/list/userDelete'
 import { isFullscreen } from '@renderer/store'
 import { appSetting } from '@renderer/store/setting'
 import { getFontSizeWithScreen } from '@renderer/utils'
@@ -77,7 +78,7 @@ export default {
     const handleRemove = async(index) => {
       const { musicInfo: targetMusicInfo } = duplicateList.value.splice(index, 1)[0]
       duplicateList.value = [...duplicateList.value]
-      await removeListMusics({ listId: props.listInfo.id, ids: [targetMusicInfo.id] })
+      await userRemoveListMusics({ listId: props.listInfo.id, ids: [targetMusicInfo.id] })
       await handleFilterList()
     }
 
@@ -115,9 +116,13 @@ export default {
 
 .header {
   flex: none;
-  padding: 15px;
-  text-align: center;
+  padding: 18px 22px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--qq-border);
   h2 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--qq-text-primary);
     word-break: break-all;
   }
 }
@@ -147,7 +152,7 @@ export default {
     align-items: center;
 
     &:hover {
-      background-color: var(--color-primary-background-hover);
+      background-color: var(--qq-row-hover-bg);
     }
     // border-radius: 4px;
     // &:last-child {

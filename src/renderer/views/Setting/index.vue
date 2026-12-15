@@ -1,56 +1,62 @@
 <template>
-  <div :class="$style.main">
-    <div class="scroll" :class="$style.toc">
-      <ul :class="$style.tocList" role="toolbar">
-        <li v-for="h2 in tocList" :key="h2.id" :class="$style.tocListItem" role="presentation">
-          <h2
-            :class="[$style.tocH2, {[$style.active]: avtiveComponentName == h2.id }]"
-            role="tab" :aria-selected="avtiveComponentName == h2.id"
-            :aria-label="h2.title" ignore-tip @click="toggleTab(h2.id)"
-          >
-            <transition name="list-active">
-              <svg-icon v-if="avtiveComponentName == h2.id" name="angle-right-solid" :class="$style.activeIcon" />
-            </transition>
-            {{ h2.title }}
-          </h2>
-          <!-- <ul v-if="h2.children.length" :class="$style.tocList">
-            <li v-for="h3 in h2.children" :key="h3.id" :class="$style.tocSubListItem">
-              <h3 :class="[$style.tocH3, toc.activeId == h3.id ? $style.active : null]" :aria-label="h3.title">
-                <a :href="'#' + h3.id" @click.stop="toc.activeId = h3.id">{{ h3.title }}</a>
-              </h3>
-            </li>
-          </ul> -->
-        </li>
-      </ul>
+  <div :class="$style.page">
+    <div :class="$style.topHeader">
+      <h1 :class="$style.pageTitle">设置</h1>
+      <div :class="$style.modePills">
+        <button
+          type="button"
+          class="qq-pill-btn"
+          :class="{ active: qqThemeMode === 'light' }"
+          data-testid="qq-setting-theme-light"
+          @click="setQqTheme('light')"
+        >
+          浅色模式
+        </button>
+        <button
+          type="button"
+          class="qq-pill-btn"
+          :class="{ active: qqThemeMode === 'dark' }"
+          data-testid="qq-setting-theme-dark"
+          @click="setQqTheme('dark')"
+        >
+          暗黑模式
+        </button>
+      </div>
     </div>
-    <div ref="dom_content_ref" class="scroll" :class="$style.setting">
-      <dl>
-        <component :is="avtiveComponentName" />
-        <!-- <SettingBasic />
-        <SettingPlay />
-        <SettingPlayDetail />
-        <SettingDesktopLyric />
-        <SettingSearch />
-        <SettingList />
-        <SettingDownload />
-        <SettingSync />
-        <SettingHotKey />
-        <SettingNetwork />
-        <SettingOdc />
-        <SettingBackup />
-        <SettingOther />
-        <SettingUpdate />
-        <SettingAbout /> -->
-      </dl>
+
+    <div :class="$style.main">
+      <div class="scroll" :class="$style.toc">
+        <ul :class="$style.tocList" role="toolbar">
+          <li v-for="h2 in tocList" :key="h2.id" :class="$style.tocListItem" role="presentation">
+            <h2
+              :class="[$style.tocH2, { [$style.active]: avtiveComponentName == h2.id }]"
+              role="tab"
+              :aria-selected="avtiveComponentName == h2.id"
+              :aria-label="h2.title"
+              :data-testid="`qq-setting-tab-${h2.id}`"
+              ignore-tip
+              @click="toggleTab(h2.id)"
+            >
+              {{ h2.title }}
+            </h2>
+          </li>
+        </ul>
+      </div>
+
+      <div ref="dom_content_ref" class="scroll" :class="$style.setting">
+        <dl :class="$style.settingCard">
+          <component :is="avtiveComponentName" />
+        </dl>
+      </div>
     </div>
   </div>
 </template>
 
 <script>
 import { ref, computed, nextTick } from '@common/utils/vueTools'
-// import { currentStting } from './setting'
 import { useI18n } from '@renderer/plugins/i18n'
 import { useRoute } from '@common/utils/vueRouter'
+import { qqThemeMode, setQqTheme } from '@renderer/store/qqTheme'
 
 import SettingBasic from './components/SettingBasic.vue'
 import SettingPlay from './components/SettingPlay.vue'
@@ -92,31 +98,28 @@ export default {
   setup() {
     const t = useI18n()
     const route = useRoute()
-
     const dom_content_ref = ref(null)
 
-    const tocList = computed(() => {
-      return [
-        { id: 'SettingBasic', title: t('setting__basic') },
-        { id: 'SettingPlay', title: t('setting__play') },
-        { id: 'SettingPlayDetail', title: t('setting__play_detail') },
-        { id: 'SettingDesktopLyric', title: t('setting__desktop_lyric') },
-        { id: 'SettingSearch', title: t('setting__search') },
-        { id: 'SettingList', title: t('setting__list') },
-        { id: 'SettingDownload', title: t('setting__download') },
-        { id: 'SettingHotKey', title: t('setting__hot_key') },
-        { id: 'SettingSync', title: t('setting__sync') },
-        { id: 'SettingOpenAPI', title: t('setting__open_api') },
-        { id: 'SettingNetwork', title: t('setting__network') },
-        { id: 'SettingOdc', title: t('setting__odc') },
-        { id: 'SettingBackup', title: t('setting__backup') },
-        { id: 'SettingOther', title: t('setting__other') },
-        { id: 'SettingUpdate', title: t('setting__update') },
-        { id: 'SettingAbout', title: t('setting__about') },
-      ]
-    })
+    const tocList = computed(() => [
+      { id: 'SettingBasic', title: t('setting__basic') },
+      { id: 'SettingPlay', title: t('setting__play') },
+      { id: 'SettingPlayDetail', title: t('setting__play_detail') },
+      { id: 'SettingDesktopLyric', title: t('setting__desktop_lyric') },
+      { id: 'SettingSearch', title: t('setting__search') },
+      { id: 'SettingList', title: t('setting__list') },
+      { id: 'SettingDownload', title: t('setting__download') },
+      { id: 'SettingHotKey', title: t('setting__hot_key') },
+      { id: 'SettingSync', title: t('setting__sync') },
+      { id: 'SettingOpenAPI', title: t('setting__open_api') },
+      { id: 'SettingNetwork', title: t('setting__network') },
+      { id: 'SettingOdc', title: t('setting__odc') },
+      { id: 'SettingBackup', title: t('setting__backup') },
+      { id: 'SettingOther', title: t('setting__other') },
+      { id: 'SettingUpdate', title: t('setting__update') },
+      { id: 'SettingAbout', title: t('setting__about') },
+    ])
 
-    const avtiveComponentName = ref(route.query.name && tocList.value.some(t => t.id == route.query.name)
+    const avtiveComponentName = ref(route.query.name && tocList.value.some(item => item.id == route.query.name)
       ? route.query.name
       : tocList.value[0].id)
 
@@ -135,134 +138,161 @@ export default {
       avtiveComponentName,
       dom_content_ref,
       toggleTab,
+      qqThemeMode,
+      setQqTheme,
     }
   },
-  // mounted() {
-  //   this.initTOC()
-  // },
-  // methods: {
-  //   initTOC() {
-  //     const list = this.$refs.dom_setting_list.children
-  //     const toc = []
-  //     let prevTitle
-  //     for (const item of list) {
-  //       if (item.tagName == 'DT') {
-  //         prevTitle = {
-  //           title: item.innerText.replace(/[（(].+?[)）]/, ''),
-  //           id: item.getAttribute('id'),
-  //           dom: item,
-  //           children: [],
-  //         }
-  //         toc.push(prevTitle)
-  //         continue
-  //       }
-  //       const h3 = item.querySelector('h3')
-  //       if (h3) {
-  //         prevTitle.children.push({
-  //           title: h3.innerText.replace(/[（(].+?[)）]/, ''),
-  //           id: h3.getAttribute('id'),
-  //           dom: h3,
-  //         })
-  //       }
-  //     }
-  //     console.log(toc)
-  //     this.toc.list = toc
-  //   },
-  //   handleListScroll(event) {
-  //     // console.log(event.target.scrollTop)
-  //   },
-  // },
 }
 </script>
 
 <style lang="less" module>
 @import '@renderer/assets/styles/layout.less';
 
+.page {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--qq-main-bg);
+  padding: 0 28px;
+  box-sizing: border-box;
+}
+
+.topHeader {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0 14px;
+  border-bottom: 1px solid var(--qq-border);
+}
+
+.pageTitle {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--qq-text-primary);
+  margin: 0;
+}
+
+.modePills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .main {
+  flex: auto;
+  min-height: 0;
   display: flex;
   flex-flow: row nowrap;
-  height: 100%;
-  border-top: var(--color-list-header-border-bottom);
+  gap: 20px;
+  padding-top: 14px;
 }
 
 .toc {
-  flex: 0 0 16%;
-  overflow-y: scroll;
+  flex: 0 0 156px;
+  overflow-y: auto;
+  padding-right: 4px;
 }
+
+.tocList {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
 .tocH2 {
-  line-height: 1.5;
+  line-height: 1.4;
   .mixin-ellipsis-1();
   font-size: 13px;
-  color: var(--color-font);
-  padding: 8px 10px;
-  transition: @transition-fast;
-  transition-property: background-color, color;
+  font-weight: 500;
+  color: var(--qq-text-secondary);
+  padding: 9px 12px;
+  border-radius: 8px;
+  transition: background-color 0.15s ease, color 0.15s ease;
 
   &:not(.active) {
     cursor: pointer;
     &:hover {
-      background-color: var(--color-button-background-hover);
+      background-color: var(--qq-row-hover-bg);
+      color: var(--qq-text-primary);
     }
   }
   &.active {
-    color: var(--color-primary);
+    background-color: var(--qq-nav-active-bg);
+    color: var(--qq-text-primary);
+    font-weight: 600;
   }
 }
-.activeIcon {
-  height: .9em;
-  width: .9em;
-  margin-left: -0.45em;
-  vertical-align: -0.05em;
-}
-// .tocH3 {
-//   font-size: 13px;
-//   opacity: .8;
-// }
-
-// .tocList {
-//   .tocList {
-//     // padding-left: 15px;
-//   }
-// }
-// .tocSubListItem {
-//   padding-top: 10px;
-// }
 
 .setting {
-  padding: 0 15px 15px;
-  font-size: 14px;
+  flex: auto;
+  min-width: 0;
+  padding: 0 6px 24px 0;
+  font-size: 13.5px;
   box-sizing: border-box;
   overflow-y: auto;
   height: 100%;
-  position: relative;
-  width: 100%;
 
   :global {
     dt {
-      border-left: 5px solid var(--color-primary-alpha-700);
-      padding: 3px 7px;
-      margin: 15px 0;
-
-      + dd h3 {
-        margin-top: 0;
-      }
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--qq-text-primary);
+      padding: 0 0 14px;
+      margin: 0 0 18px;
+      border-bottom: 1px solid var(--qq-border);
+      border-left: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     dd {
-      // margin-left: 15px;
-      // font-size: 13px;
-      > div {
-        padding: 0 15px;
+      margin: 0 0 18px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--qq-border);
+      color: var(--qq-text-primary);
+
+      &:last-of-type {
+        margin-bottom: 0;
+        padding-bottom: 0;
+        border-bottom: none;
       }
 
+      > div {
+        padding: 0 2px;
+      }
     }
+
     h3 {
-      font-size: 12px;
-      margin: 25px 0 15px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--qq-text-primary);
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
     }
+
+    h4 {
+      color: var(--qq-text-secondary);
+      font-weight: 500;
+    }
+
+    .gap-top {
+      margin-top: 10px;
+    }
+
+    .gap-left {
+      margin-right: 16px;
+      margin-bottom: 8px;
+    }
+
     .p {
-      padding: 3px 0;
-      line-height: 1.3;
+      padding: 5px 0;
+      line-height: 1.6;
+      color: var(--qq-text-secondary);
       .btn {
         + .btn {
           margin-left: 10px;
@@ -270,46 +300,42 @@ export default {
       }
     }
 
+    .small {
+      font-size: 13px;
+      color: var(--qq-text-secondary);
+    }
+
+    .underline {
+      color: var(--qq-accent-text);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+    }
+
     .help-btn {
       padding: 0;
       margin: 0 0.4em;
       border: none;
       background: none;
-      color: var(--color-button-font);
+      color: var(--qq-accent-text);
       cursor: pointer;
-      transition: opacity 0.2s ease;
+      display: inline-flex;
+      align-items: center;
       &:hover {
-        opacity: 0.7;
+        opacity: 0.78;
       }
     }
     .help-icon {
-      margin: 0 0.4em;
+      margin: 0 0.35em;
+      color: var(--qq-text-muted);
     }
   }
 }
 
-// .btn-content {
-//   display: inline-block;
-//   transition: @transition-theme;
-//   transition-property: opacity, transform;
-//   opacity: 1;
-//   transform: scale(1);
-
-//   &.hide {
-//     opacity: 0;
-//     transform: scale(0);
-//   }
-// }
-
-
-// :global(dt):target, :global(h3):target {
-//   animation: highlight 1s ease;
-// }
-
-// @keyframes highlight {
-//   from { background: yellow; }
-//   to { background: transparent; }
-// }
-
+.settingCard {
+  background-color: var(--qq-surface-card);
+  border: 1px solid var(--qq-border);
+  border-radius: 12px;
+  padding: 20px 24px;
+}
 </style>
-

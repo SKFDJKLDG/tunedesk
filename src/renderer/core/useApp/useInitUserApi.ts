@@ -5,6 +5,8 @@ import { openUrl } from '@common/utils/electron'
 import { qualityList, userApi } from '@renderer/store'
 import { appSetting } from '@renderer/store/setting'
 import { dialog } from '@renderer/plugins/Dialog'
+import { runSync } from '../sourceSync'
+import { ordered, saveOrder } from '../sourcePool'
 import { setUserApi } from '@renderer/core/apiSource'
 
 const sendUserApiRequest: typeof sendUserApiRequestRemote = async(data) => {
@@ -24,10 +26,10 @@ export default () => {
 
   const rUserApiStatus = onUserApiStatus(({ params: { status, message, apiInfo } }) => {
     // console.log({ status, message, apiInfo })
+    if (!apiInfo || apiInfo.id !== appSetting['common.apiSource']) return
     userApi.status = status
     userApi.message = message
 
-    if (!apiInfo || apiInfo.id !== appSetting['common.apiSource']) return
     if (status) {
       if (apiInfo.sources) {
         let apis: any = {}
@@ -171,17 +173,11 @@ export default () => {
   })
 
   return async() => {
+    userApi.list = await getUserApiList()
+    if (userApi.list.length || appSetting['common.sourceOrder'].length) {
+      saveOrder(ordered().map(api => api.id))
+    }
     await setUserApi(appSetting['common.apiSource'])
-    void getUserApiList().then(list => {
-      // console.log(list)
-      // if (![...apiSourceInfo.map(s => s.id), ...list.map(s => s.id)].includes(appSetting['common.apiSource'])) {
-      //   console.warn('reset api')
-      //   let api = apiSourceInfo.find(api => !api.disabled)
-      //   if (api) apiSource.value = api.id
-      // }
-      userApi.list = list
-    }).catch(err => {
-      console.log(err)
-    })
+    if (appSetting['common.syncStartup']) void runSync()
   }
 }

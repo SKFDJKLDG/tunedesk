@@ -1,29 +1,32 @@
 <template>
   <div :class="$style.container">
-    <div :class="$style.songListHeader">
-      <div :class="$style.songListHeaderLeft" :style="{ backgroundImage: 'url('+(picUrl || listDetailInfo.info.img)+')' }">
-        <!-- <span v-if="listDetailInfo.info.play_count" :class="$style.playNum">{{ listDetailInfo.info.play_count }}</span> -->
-      </div>
-      <div :class="$style.songListHeaderMiddle">
-        <h3 :title="listDetailInfo.info.name">{{ listDetailInfo.info.name }}</h3>
+    <div :class="$style.heroHeader">
+      <div :class="$style.heroCover" :style="{ backgroundImage: 'url(' + (picUrl || listDetailInfo.info.img) + ')' }" />
+      <div :class="$style.heroInfo">
+        <h2 :title="listDetailInfo.info.name">{{ listDetailInfo.info.name }}</h2>
         <p :title="listDetailInfo.info.desc">{{ listDetailInfo.info.desc }}</p>
-      </div>
-      <div :class="$style.songListHeaderRight">
-        <base-btn
-          :class="$style.headerRightBtn"
-          :disabled="!!listDetailInfo.noItemLabel"
-          @click="playSongListDetail(listDetailInfo.id, listDetailInfo.source, listDetailInfo.list)"
-        >
-          {{ $t('list__play') }}
-        </base-btn>
-        <base-btn
-          :class="$style.headerRightBtn"
-          :disabled="!!listDetailInfo.noItemLabel"
-          @click="addSongListDetail(listDetailInfo.id, listDetailInfo.source, listDetailInfo.info.name)"
-        >
-          {{ $t('list__collect') }}
-        </base-btn>
-        <base-btn :class="$style.headerRightBtn" @click="handleBack">{{ $t('back') }}</base-btn>
+        <div :class="$style.heroActions">
+          <button
+            type="button"
+            class="qq-pill-btn primary"
+            :disabled="!!listDetailInfo.noItemLabel"
+            @click="playSongListDetail(listDetailInfo.id, listDetailInfo.source, listDetailInfo.list)"
+          >
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor">
+              <path d="M8 5.2v13.6a.7.7 0 0 0 1.08.58l10.2-6.8a.7.7 0 0 0 0-1.16l-10.2-6.8A.7.7 0 0 0 8 5.2z" />
+            </svg>
+            <span>{{ $t('list__play') }}</span>
+          </button>
+          <button
+            type="button"
+            class="qq-pill-btn"
+            :disabled="!!listDetailInfo.noItemLabel"
+            @click="addSongListDetail(listDetailInfo.id, listDetailInfo.source, listDetailInfo.info.name)"
+          >
+            {{ $t('list__collect') }}
+          </button>
+          <button type="button" class="qq-pill-btn" @click="handleBack">{{ $t('back') }}</button>
+        </div>
       </div>
     </div>
     <div :class="$style.list">
@@ -50,13 +53,11 @@ import { addSongListDetail, playSongListDetail } from './action'
 import useList from './useList'
 import useKeyBack from './useKeyBack'
 
-
 const source = ref<LX.OnlineSource>('kw')
 const id = ref<string>('')
 const page = ref<number>(1)
 const picUrl = ref<string>('')
 const refresh = ref<boolean>(false)
-
 
 interface Query {
   source?: string
@@ -102,7 +103,6 @@ const verifyQueryParams = async function(this: any, to: { query: Query, path: st
   if (to.query.fromName) window.lx.songListInfo.fromName = to.query.fromName
 }
 
-
 export default {
   beforeRouteEnter: verifyQueryParams,
   beforeRouteUpdate: verifyQueryParams,
@@ -115,7 +115,6 @@ export default {
       getListData,
       handlePlayList,
     } = useList()
-
 
     const togglePage = (page: number) => {
       void getListData(source.value, id.value, page, refresh.value)
@@ -131,11 +130,6 @@ export default {
 
     watch([source, id, page, refresh], async([_source, _id, _page, _refresh]) => {
       if (!_source || !_id) return router.replace({ path: '/songList/list' })
-      // console.log(_source, _id, _page, _refresh, picUrl.value)
-      // source.value = _source
-      // id.value = _id
-      // refresh.value = _refresh
-      // page.value = _page ?? 1
       void getListData(_source, _id, _page, _refresh)
     }, {
       immediate: true,
@@ -162,81 +156,55 @@ export default {
 @import '@renderer/assets/styles/layout.less';
 
 .container {
-  // position: absolute;
-  // left: 0;
-  // top: 0;
-  // width: 100%;
-  // height: 100%;
   display: flex;
   flex-flow: column nowrap;
+  background-color: var(--qq-main-bg);
 }
 
-.songListHeader {
-  flex: none;
-  display: flex;
-  flex-flow: row nowrap;
-  height: 80px;
-}
-.songListHeaderLeft {
-  flex: none;
-  margin-left: 15px;
-  height: 100%;
-  aspect-ratio: 1 / 1;
-  position: relative;
-  overflow: hidden;
-  border-radius: 4px;
-  background-position: center;
-  background-size: cover;
-  opacity: .9;
-  box-shadow: 0 0 2px 0 rgba(0,0,0,.2);
-}
-.playNum {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  padding: 4px;
-  background-color: rgba(0, 0, 0, 0.4);
-  color: #fff;
-  font-size: 12px;
-  text-align: right;
-  .mixin-ellipsis-1();
-}
-
-.songListHeaderMiddle {
-  flex: auto;
-  padding: 2px 7px;
-  min-width: 0;
-  h3 {
-    .mixin-ellipsis-1();
-    line-height: 1.2;
-    padding-bottom: 5px;
-    color: var(--color-font);
-  }
-  p {
-    .mixin-ellipsis(3);
-    font-size: 12px;
-    line-height: 1.2;
-    color: var(--color-font-label);
-  }
-}
-.songListHeaderRight {
+.heroHeader {
   flex: none;
   display: flex;
   align-items: center;
-  padding-right: 15px;
+  gap: 20px;
+  padding: 10px 28px 16px;
+}
 
-  .headerRightBtn {
-    border-radius: 0;
-    &:first-child {
-      border-top-left-radius: 4px;
-      border-bottom-left-radius: 4px;
-    }
-    &:last-child {
-      border-top-right-radius: 4px;
-      border-bottom-right-radius: 4px;
-    }
+.heroCover {
+  flex: none;
+  width: 112px;
+  height: 112px;
+  border-radius: 12px;
+  background-position: center;
+  background-size: cover;
+  background-color: var(--qq-cover-fallback-bg);
+  box-shadow: var(--qq-shadow-sm);
+}
+
+.heroInfo {
+  flex: auto;
+  min-width: 0;
+
+  h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--qq-text-primary);
+    margin: 0 0 6px;
+    .mixin-ellipsis-1();
   }
+
+  p {
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--qq-text-muted);
+    margin: 0 0 12px;
+    .mixin-ellipsis(2);
+  }
+}
+
+.heroActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .list {
@@ -247,4 +215,3 @@ export default {
   height: 100%;
 }
 </style>
-

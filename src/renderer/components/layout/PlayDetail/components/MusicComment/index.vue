@@ -1,12 +1,12 @@
 <template lang="pug">
-div.comment(ref="dom_container" :class="$style.comment")
+div.comment(ref="dom_container" :class="$style.comment" data-testid="qq-music-comment")
   div(:class="$style.commentHeader")
     h3 {{ $t('comment__title', { name: currentMusicInfo.name }) }}
     div(:class="$style.commentHeaderBtns")
-      div(:class="$style.commentHeaderBtn" :aria-label="$t('comment__refresh')" @click="handleShowComment")
+      div(:class="$style.commentHeaderBtn" :aria-label="$t('comment__refresh')" data-testid="qq-comment-refresh" @click="handleShowComment")
         svg(version="1.1" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" style="transform: rotate(45deg);" viewBox="0 0 24 24" space="preserve")
           use(xlink:href="#icon-refresh")
-      div(:class="$style.commentHeaderBtn" @click="$emit('close')")
+      div(:class="$style.commentHeaderBtn" data-testid="qq-comment-close" @click="$emit('close')")
         svg(version="1.1" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24" space="preserve")
           use(xlink:href="#icon-close")
 
@@ -119,22 +119,15 @@ export default {
     },
   },
   mounted() {
-    this.setWidth()
-    window.addEventListener('resize', this.setWidth)
+    this.observer = new ResizeObserver(() => {
+      this.handleToggleTab(this.tabActiveId, true)
+    })
+    this.observer.observe(this.$refs.dom_container)
   },
   beforeUnmount() {
-    window.removeEventListener('resize', this.setWidth)
+    this.observer.disconnect()
   },
   methods: {
-    setWidth() {
-      setTimeout(() => {
-        this.$refs.dom_container.style.width = Math.floor(this.$refs.dom_container.parentNode.clientWidth * 0.5) + 'px'
-
-        setTimeout(() => {
-          this.handleToggleTab(this.tabActiveId, true)
-        })
-      })
-    },
     async getComment(musicInfo, page, limit, retryNum = 0) {
       let resp
       try {
@@ -245,24 +238,36 @@ export default {
 @import '@renderer/assets/styles/layout.less';
 
 .comment {
+  width: 50%;
+  min-width: 0;
   display: flex;
   flex-flow: column nowrap;
   transition: @transition-normal;
-  transition-property: transform,opacity;
+  transition-property: transform, opacity;
   transform-origin: 100%;
   overflow: hidden;
+  padding: 16px 20px 14px;
+  box-sizing: border-box;
+  border-radius: 14px;
+  background-color: rgba(18, 20, 24, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(22px);
+  color: rgba(255, 255, 255, 0.92);
 }
 .commentHeader {
   flex: none;
-  padding-bottom: 5px;
+  padding-bottom: 10px;
+  margin-bottom: 8px;
   display: flex;
   flex-flow: row nowrap;
   align-items: center;
-  // border-bottom: 1px solid #eee;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   h3 {
-    font-size: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #FFFFFF;
     .mixin-ellipsis-1();
-    line-height: 1.2;
+    line-height: 1.3;
   }
 }
 .commentHeaderBtns {
@@ -270,35 +275,42 @@ export default {
   display: flex;
   flex-flow: row nowrap;
   justify-content: flex-end;
-  color: var(--color-primary);
+  gap: 6px;
+  color: rgba(255, 255, 255, 0.78);
 }
 .commentHeaderBtn {
-  height: 22px;
-  width: 22px;
+  height: 28px;
+  width: 28px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
-  transition: opacity @transition-normal;
+  transition: background-color 0.15s ease, color 0.15s ease;
 
-  +.commentHeaderBtn {
-    margin-left: 5px;
+  svg {
+    width: 17px;
+    height: 17px;
   }
 
   &:hover {
-    opacity: .7;
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #FFFFFF;
   }
 }
 .commentMain {
   flex: auto;
-  background-color: var(--color-primary-light-400-alpha-700);
-  border-radius: 4px;
+  background-color: transparent;
+  border-radius: 8px;
   display: flex;
   flex-direction: column;
+  min-height: 0;
 }
 .tab_header {
   display: flex;
   flex-flow: row nowrap;
-  gap: 15px;
-  padding-left: 15px;
-  padding-right: 10px;
+  gap: 20px;
+  padding: 0 4px 6px;
 }
 .tab_main {
   flex: auto;
@@ -319,29 +331,44 @@ export default {
   top: 0;
   width: 100%;
   height: 100%;
-  padding-left: 15px;
-  padding-right: 10px;
+  padding: 0 6px 0 4px;
+  box-sizing: border-box;
   scroll-behavior: smooth;
 }
 .commentLabel {
-  padding: 15px;
-  color: var(--color-font-label);
-  font-size: 14px;
+  padding: 18px 8px;
+  color: rgba(255, 255, 255, 0.56);
+  font-size: 13.5px;
 }
 .commentType {
-  padding: 5px;
-  margin: 5px 0;
-  font-size: 13px;
+  position: relative;
+  padding: 6px 2px 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.6);
   background: none;
   border: none;
   cursor: pointer;
-  transition: @transition-normal;
-  transition-property: opacity, color;
+  transition: color 0.15s ease;
+
   &:hover {
-    opacity: .7;
+    color: rgba(255, 255, 255, 0.9);
   }
   &.active {
-    color: var(--color-primary);
+    color: var(--qq-accent);
+    font-weight: 600;
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: 22px;
+      height: 2.5px;
+      border-radius: 2px;
+      background-color: var(--qq-accent);
+    }
   }
 }
 .commentFloor {
@@ -349,19 +376,19 @@ export default {
   transition: opacity @transition-normal;
 
   &.loading {
-    opacity: .4;
+    opacity: 0.45;
   }
 }
 .pagination {
-  padding: 10px 0;
+  padding: 12px 0;
 }
 
 .unavailable {
   flex: auto;
-  padding-top: 10%;
+  padding-top: 12%;
   text-align: center;
   font-size: 14px;
-  color: var(--color-font-label);
+  color: rgba(255, 255, 255, 0.58);
 }
 
 </style>

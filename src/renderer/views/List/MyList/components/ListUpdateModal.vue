@@ -99,9 +99,13 @@ export default {
 
 .header {
   flex: none;
-  padding: 15px;
-  text-align: center;
+  padding: 18px 22px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--qq-border);
   h2 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--qq-text-primary);
     word-break: break-all;
   }
 }
@@ -127,7 +131,7 @@ export default {
     align-items: center;
 
     &:hover {
-      background-color: var(--color-primary-background-hover);
+      background-color: var(--qq-row-hover-bg);
     }
     // border-radius: 4px;
     // &:last-child {
@@ -208,10 +212,11 @@ export default {
   width: @width;
 }
 .tips {
-  padding: 8px 15px;
-  font-size: 13px;
-  line-height: 1.25;
-  color: var(--color-font);
+  padding: 10px 22px 16px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--qq-text-muted);
+  border-top: 1px solid var(--qq-border);
 }
 
 .noItem {

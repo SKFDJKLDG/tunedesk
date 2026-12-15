@@ -1,8 +1,14 @@
 <template>
   <div :class="$style.container">
-    <div :class="$style.header">
-      <base-tab v-model="source" :list="sources" @change="handleSourceChange" />
-      <base-tab v-model="searchType" :list="searchTypes" @change="handleTypeChange" />
+    <div :class="$style.topHeader">
+      <h1 :class="$style.pageTitle">
+        <template v-if="searchText">搜索“{{ searchText }}”</template>
+        <template v-else>搜索音乐</template>
+      </h1>
+      <div :class="$style.tabRow">
+        <base-tab v-model="source" :list="sources" @change="handleSourceChange" />
+        <base-tab v-model="searchType" :list="searchTypes" @change="handleTypeChange" />
+      </div>
     </div>
     <div :class="$style.main">
       <song-list-list v-if="searchType == 'songlist'" v-show="searchText" :page="page" :source-id="source" />
@@ -69,12 +75,11 @@ export default {
     const route = useRoute()
     const router = useRouter()
 
-    const sources = _sources.map(id => {
-      return {
-        id,
-        label: sourceNames.value[id],
-      }
-    })
+    const sources = computed(() => _sources.map(id => ({
+      id,
+      label: sourceNames.value[id],
+    })))
+
     const handleSourceChange = (id) => {
       void router.replace({
         path: route.path,
@@ -86,12 +91,11 @@ export default {
       })
     }
 
-    const searchTypes = computed(() => {
-      return [
-        { label: window.i18n.t('search__type_music'), id: 'music' },
-        { label: window.i18n.t('search__type_songlist'), id: 'songlist' },
-      ]
-    })
+    const searchTypes = computed(() => [
+      { label: window.i18n.t('search__type_music'), id: 'music' },
+      { label: window.i18n.t('search__type_songlist'), id: 'songlist' },
+    ])
+
     const handleTypeChange = (type) => {
       void router.replace({
         path: route.path,
@@ -102,7 +106,6 @@ export default {
         },
       })
     }
-
 
     return {
       sources,
@@ -116,27 +119,39 @@ export default {
     }
   },
 }
-
-
 </script>
 
 <style lang="less" module>
 .container {
   display: flex;
   flex-flow: column nowrap;
+  background-color: var(--qq-main-bg);
 }
 
-.header {
-  // padding: 5px 0;
+.topHeader {
   flex: none;
+  padding: 6px 28px 8px;
+}
+
+.pageTitle {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--qq-text-primary);
+  margin: 0 0 12px;
+}
+
+.tabRow {
   display: flex;
   flex-flow: row nowrap;
   justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--qq-border);
 }
 
 .main {
   position: relative;
   flex: auto;
-  // min-height: 0;
+  min-height: 0;
 }
 </style>

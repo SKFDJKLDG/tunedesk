@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LX Music</title>
+  <title>TuneDesk</title>
 </head>
 <body id="body" style="background-color: transparent;">
   <!-- <div id="waiting-mask">
@@ -42,6 +42,15 @@
         window.setTheme(theme.colors)
         document.body.appendChild(window.dom_style)
       }
+      const savedQqTheme = (() => {
+        try {
+          const val = window.localStorage.getItem('tunedesk_qq_theme')
+          return val === 'dark' ? 'dark' : 'light'
+        } catch {
+          return 'light'
+        }
+      })()
+      document.documentElement.setAttribute('data-qq-theme', savedQqTheme)
       if (/theme=(.+)(#|$)/.test(window.location.search)) applyThemeColor(RegExp.$1)
     })()
   </script>

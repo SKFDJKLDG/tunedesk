@@ -52,15 +52,19 @@ const handleSave = (event) => {
 
 .newPreset {
   position: relative;
-  border: 1px dashed var(--color-primary-font-hover);
-  // background-color: var(--color-main-background);
-  color: var(--color-primary-font-hover);
-  opacity: .7;
-  height: 22px;
+  border: 1px dashed var(--qq-border-dashed) !important;
+  background-color: transparent !important;
+  color: var(--qq-text-secondary) !important;
+  height: 26px;
+
+  &:hover {
+    border-color: var(--qq-accent) !important;
+    color: var(--qq-accent-text) !important;
+  }
 
   &.editing {
-    opacity: 1;
-    width: 90px;
+    border-color: var(--qq-accent) !important;
+    width: 100px;
 
     svg {
       display: none;

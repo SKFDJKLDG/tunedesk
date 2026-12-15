@@ -1,12 +1,13 @@
 <template lang="pug">
-material-modal(:show="modelValue" bg-close teleport="#view" @close="handleClose")
-  main.scroll(:class="$style.main")
+material-modal(:show="modelValue" bg-close max-height="90%" teleport="#view" @close="handleClose")
+  main.scroll(:class="$style.main" data-testid="qq-userapi-modal")
     h2 {{ $t('user_api__title') }}
+    SourcePriority
     ul.scroll(v-if="apiList.length" :class="$style.content")
       li(v-for="(api, index) in apiList" :key="api.id" :class="[$style.listItem, {[$style.active]: appSetting['common.apiSource'] == api.id}]")
         div(:class="$style.listLeft")
           h3
-            | {{ api.name }}
+            | {{ api.name }} {{ api.syncStatus || '' }}
             span(v-if="api.version") {{ /^\d/.test(api.version) ? `v${api.version}` : api.version }}
             span(v-if="api.author") {{ api.author }}
           p {{ api.description }}
@@ -33,9 +34,10 @@ material-modal(:show="modelValue" bg-close teleport="#view" @close="handleClose"
 import { importUserApi, removeUserApi, showSelectDialog, setAllowShowUserApiUpdateAlert } from '@renderer/utils/ipc'
 import { readFile } from '@common/utils/nodejs'
 import { openUrl } from '@common/utils/electron'
-import apiSourceInfo from '@renderer/utils/musicSdk/api-source-info'
+import SourcePriority from './SourcePriority.vue'
+import { ordered, saveOrder } from '@renderer/core/sourcePool'
 import { userApi } from '@renderer/store'
-import { appSetting, updateSetting } from '@renderer/store/setting'
+import { appSetting } from '@renderer/store/setting'
 import { computed, ref } from '@common/utils/vueTools'
 import { dialog } from '@renderer/plugins/Dialog'
 
@@ -43,6 +45,7 @@ import UserApiOnlineImportModal from './UserApiOnlineImportModal.vue'
 
 export default {
   components: {
+    SourcePriority,
     UserApiOnlineImportModal,
   },
   props: {
@@ -67,6 +70,7 @@ export default {
     async importUserApi(script) {
       return importUserApi(script).then(({ apiList }) => {
         userApi.list = apiList
+        saveOrder(ordered().map(item => item.id))
       }).catch((err) => {
         void dialog(this.$t('user_api_import__failed', { message: err.message }))
       })
@@ -99,12 +103,8 @@ export default {
     async handleRemove(index) {
       const api = this.apiList[index]
       if (!api) return
-      if (appSetting['common.apiSource'] == api.id) {
-        let backApi = apiSourceInfo.find(api => !api.disabled)
-        if (!backApi) backApi = userApi.list[0]
-        updateSetting({ 'common.apiSource': backApi?.id ?? '' })
-      }
       userApi.list = await removeUserApi([api.id])
+      saveOrder(ordered().map(item => item.id))
     },
     handleClose() {
       this.$emit('update:modelValue', false)
@@ -124,73 +124,87 @@ export default {
 @import '@renderer/assets/styles/layout.less';
 
 .main {
-  padding: 15px 8px;
-  max-width: 550px;
-  min-width: 300px;
+  padding: 20px 22px 18px;
+  max-width: min(680px, 90vw);
+  max-height: 84vh;
+  min-width: 460px;
   display: flex;
   flex-flow: column nowrap;
   min-height: 0;
-  // max-height: 100%;
-  // overflow: hidden;
+  color: var(--qq-text-primary);
+
   h2 {
     font-size: 16px;
-    color: var(--color-font);
+    font-weight: 700;
+    color: var(--qq-text-primary);
     line-height: 1.3;
-    text-align: center;
+    text-align: left;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--qq-border);
   }
 }
 
 .name {
-  color: var(--color-primary);
+  color: var(--qq-accent-text);
 }
 
 .checkbox {
-  margin-top: 3px;
-  font-size: 14px;
-  opacity: .86;
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--qq-text-secondary);
 }
 
 .content {
   flex: auto;
-  min-height: 80px;
-  max-height: 100%;
-  margin-top: 15px;
-  padding: 0 7px;
+  min-height: 112px;
+  max-height: 360px;
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
+
 .listItem {
   display: flex;
   flex-flow: row nowrap;
   align-items: center;
-  transition: background-color 0.2s ease;
-  padding: 15px 10px;
-  border-radius: @radius-border;
+  gap: 12px;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--qq-border);
+  background-color: var(--qq-main-bg);
+
   &:hover {
-    background-color: var(--color-primary-background-hover);
+    background-color: var(--qq-row-hover-bg);
   }
   &.active {
-    background-color: var(--color-primary-background-active);
+    border-color: var(--qq-accent);
+    background-color: var(--qq-accent-soft);
   }
   h3 {
-    font-size: 15px;
-    color: var(--color-font);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--qq-text-primary);
     word-break: break-all;
     span {
-      font-size: 12px;
-      color: var(--color-font-label);
+      font-size: 11.5px;
+      font-weight: 400;
+      color: var(--qq-text-muted);
       margin-left: 6px;
     }
   }
   p {
-    margin-top: 5px;
-    font-size: 14px;
-    color: var(--color-font-label);
+    margin-top: 4px;
+    font-size: 12.5px;
+    color: var(--qq-text-secondary);
     word-break: break-all;
   }
 }
 .noitem {
   height: 100px;
-  font-size: 18px;
-  color: var(--color-font-label);
+  font-size: 14px;
+  color: var(--qq-text-muted);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -207,41 +221,42 @@ export default {
   height: 30px;
   width: 30px;
   padding: 0;
+  border-radius: 8px !important;
   display: flex;
   justify-content: center;
   align-items: center;
   svg {
-    width: 60%;
+    width: 15px;
+    height: 15px;
   }
 }
 .note {
-  padding: 0 7px;
-  margin-top: 15px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background-color: var(--qq-main-bg);
   font-size: 12px;
-  line-height: 1.25;
-  color: var(--color-font);
+  line-height: 1.5;
+  color: var(--qq-text-muted);
   p {
     + p {
-      margin-top: 5px;
+      margin-top: 4px;
     }
   }
 }
 .footer {
-  padding: 0 7px;
-  margin-top: 15px;
+  margin-top: 16px;
   display: flex;
   flex-flow: row nowrap;
+  gap: 10px;
 }
 .footerBtn {
-  flex: auto;
+  flex: 1;
   height: 36px;
   line-height: 36px;
-  padding: 0 10px !important;
-  width: 150px;
+  padding: 0 12px !important;
+  border-radius: 18px !important;
   .mixin-ellipsis-1();
-  + .footerBtn {
-    margin-left: 15px;
-  }
 }
 .ruleLink {
   .mixin-ellipsis-1();

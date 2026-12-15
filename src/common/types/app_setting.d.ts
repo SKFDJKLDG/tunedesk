@@ -31,6 +31,14 @@ declare global {
       /**
        * api id
        */
+      'common.syncRepo': string
+      'common.syncStrict': boolean
+      'common.syncStartup': boolean
+      'common.sourceOrder': string[]
+      'common.disabledSources': string[]
+      'common.sourceTimeout': number
+      'common.sourceConcurrency': number
+      'common.bestQuality': boolean
       'common.apiSource': string
 
       /**
@@ -152,6 +160,7 @@ declare global {
       /**
        * 是否显示歌词翻译
        */
+      'player.lyricLanguage': string
       'player.isShowLyricTranslation': boolean
 
       /**
@@ -302,6 +311,8 @@ declare global {
       /**
        * 播放详情页-歌词字体大小
        */
+      'playDetail.pure': boolean
+      'playDetail.offset': number
       'playDetail.style.fontSize': number
 
       /**
@@ -498,6 +509,7 @@ declare global {
       /**
        * 是否启用下载功能
        */
+      'download.syncDelete': boolean
       'download.enable': boolean
 
       /**

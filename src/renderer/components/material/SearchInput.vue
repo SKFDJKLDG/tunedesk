@@ -1,11 +1,19 @@
 <template>
-  <div :class="$style.container">
-    <div :class="[$style.search, {[$style.active]: focus}, {[$style.big]: big}, {[$style.small]: small}]">
+  <div :class="[$style.container, { [$style.big]: big }]">
+    <div :class="[$style.search, { [$style.active]: focus }]">
       <div :class="$style.form">
+        <button type="button" :class="$style.searchIconBtn" title="搜索" @click="handleSearch">
+          <slot>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" />
+            </svg>
+          </slot>
+        </button>
         <input
           ref="dom_input"
           v-model.trim="text"
-          :placeholder="placeholder"
+          :placeholder="placeholder || '搜索音乐'"
           @focus="handleFocus"
           @blur="handleBlur"
           @input="$emit('update:modelValue', text)"
@@ -16,29 +24,21 @@
           @keyup.arrow-up.prevent="handleKeyUp"
           @contextmenu="handleContextMenu"
         >
-        <transition enter-active-class="animated zoomIn" leave-active-class="animated zoomOut">
-          <button v-show="text" type="button" @click="handleClearList">
-            <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" height="100%" viewBox="0 0 24 24" space="preserve">
-              <use xlink:href="#icon-window-close" />
-            </svg>
-          </button>
-        </transition>
-        <button type="button" @click="handleSearch">
-          <slot>
-            <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" height="100%" viewBox="0 0 30.239 30.239" space="preserve">
-              <use xlink:href="#icon-search" />
-            </svg>
-          </slot>
+        <button v-show="text" type="button" :class="$style.clearBtn" title="清空" @click="handleClearList">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="6" y1="6" x2="18" y2="18" />
+            <line x1="18" y1="6" x2="6" y2="18" />
+          </svg>
         </button>
       </div>
-      <div v-if="list" :class="$style.list" :style="listStyle">
+      <div v-if="isShow && list && list.length" :class="$style.list" :style="listStyle">
         <ul ref="dom_list" @mouseleave="selectIndex = -1">
           <li
             v-for="(item, index) in list"
             :key="item"
-            :class="{[$style.select]: selectIndex === index }"
+            :class="{ [$style.select]: selectIndex === index }"
             @mouseenter="selectIndex = index"
-            @click="handleTemplistClick(index)"
+            @mousedown.prevent="handleTemplistClick(index)"
           >
             <span>{{ item }}</span>
           </li>
@@ -57,7 +57,7 @@ export default {
   props: {
     placeholder: {
       type: String,
-      default: 'Search for something...',
+      default: '搜索音乐',
     },
     list: {
       type: Array,
@@ -95,11 +95,11 @@ export default {
     }
   },
   watch: {
-    list(n) {
+    list() {
       if (!this.visibleList) return
       if (this.selectIndex > -1) this.selectIndex = -1
       this.$nextTick(() => {
-        this.listStyle.height = this.$refs.dom_list.scrollHeight + 'px'
+        this.listStyle.height = (this.$refs.dom_list?.scrollHeight ?? 0) + 'px'
       })
     },
     modelValue(n) {
@@ -124,10 +124,9 @@ export default {
       eventHub[name](HOTKEY_COMMON.focusSearchInput.action, this.handleFocusInput)
     },
     handleFocusInput() {
-      this.$refs.dom_input.focus()
+      this.$refs.dom_input?.focus()
     },
     handleTemplistClick(index) {
-      console.log(index)
       this.sendEvent('listClick', index)
     },
     handleFocus() {
@@ -138,7 +137,7 @@ export default {
       setTimeout(() => {
         this.focus = false
         this.sendEvent('blur')
-      }, 80)
+      }, 100)
     },
     handleSearch() {
       this.hideList()
@@ -150,7 +149,9 @@ export default {
     },
     showList() {
       this.isShow = true
-      this.listStyle.height = this.$refs.dom_list.scrollHeight + 'px'
+      this.$nextTick(() => {
+        this.listStyle.height = (this.$refs.dom_list?.scrollHeight ?? 0) + 'px'
+      })
     },
     hideList() {
       this.isShow = false
@@ -181,9 +182,7 @@ export default {
     },
     handleContextMenu() {
       let str = clipboardReadText()
-      str = str.trim()
-      str = str.replace(/\t|\r\n|\n|\r/g, ' ')
-      str = str.replace(/\s+/g, ' ')
+      str = str.trim().replace(/\t|\r\n|\n|\r/g, ' ').replace(/\s+/g, ' ')
       let dom_input = this.$refs.dom_input
       this.text = this.text.substring(0, dom_input.selectionStart) + str + this.text.substring(dom_input.selectionEnd, this.text.length)
       this.$emit('update:modelValue', this.text)
@@ -197,129 +196,108 @@ export default {
 }
 </script>
 
-
 <style lang="less" module>
 @import '@renderer/assets/styles/layout.less';
 
 .container {
   position: relative;
-  width: 35%;
-  height: @height-toolbar * 0.52;
+  width: clamp(200px, 28vw, 380px);
   -webkit-app-region: no-drag;
-}
-
-.search {
-  position: absolute;
-  width: 100%;
-  border-radius: @form-radius;
-  transition: box-shadow .4s ease, background-color @transition-normal;
-  display: flex;
-  flex-flow: column nowrap;
-  background-color: var(--color-primary-light-300-alpha-700);
-
-  &.active {
-    background-color: var(--color-primary-light-600-alpha-100);
-    box-shadow: 0 1px 5px 0 rgba(0,0,0,.2);
-    .form {
-      input {
-        border-bottom-left-radius: 0;
-
-      }
-      button {
-        border-bottom-right-radius: 0;
-      }
-    }
-  }
-  .form {
-    display: flex;
-    height: @height-toolbar * 0.52;
-    position: relative;
-    input {
-      flex: auto;
-      // border: 1px solid;
-      border-top-left-radius: 3px;
-      border-bottom-left-radius: 3px;
-      background-color: transparent;
-      // border-bottom: 2px solid var(--color-primary);
-      // border-color: var(--color-primary);
-      border: none;
-      min-width: 0;
-
-      outline: none;
-      // height: @height-toolbar * .7;
-      padding: 0 5px;
-      overflow: hidden;
-      font-size: 13.5px;
-      line-height: @height-toolbar * 0.52 + 5px;
-      &::placeholder {
-        color: var(--color-button-font);
-        font-size: .98em;
-      }
-    }
-    button {
-      flex: none;
-      border: none;
-      // background-color: @color-search-form-background;
-      background-color: transparent;
-      outline: none;
-      cursor: pointer;
-      height: 100%;
-      padding: 6px 7px;
-      color: var(--color-button-font);
-      transition: background-color .2s ease;
-
-      &:last-child {
-        border-top-right-radius: 3px;
-        border-bottom-right-radius: 3px;
-      }
-
-      &:hover {
-        background-color: var(--color-button-background-hover);
-      }
-      &:active {
-        background-color: var(--color-button-background-active);
-      }
-    }
-  }
-  .list {
-    // background-color: @color-search-form-background;
-    font-size: 13px;
-    transition: .3s ease;
-    height: 0;
-    transition-property: height;
-    overflow: hidden;
-    li {
-      cursor: pointer;
-      padding: 8px 5px;
-      transition: background-color .2s ease;
-      line-height: 1.3;
-      span {
-        .mixin-ellipsis-2();
-      }
-
-      &.select {
-        background-color: var(--color-primary-dark-100-alpha-700);
-      }
-      &:last-child {
-        border-bottom-left-radius: 3px;
-        border-bottom-right-radius: 3px;
-      }
-    }
-  }
+  height: 34px;
+  -webkit-app-region: no-drag;
 }
 
 .big {
   width: 100%;
-  // input {
-  //   line-height: 30px;
-  // }
-  .form {
-    height: 30px;
-    button {
-      padding: 6px 10px;
+  max-width: 100%;
+}
+
+.search {
+  position: relative;
+  width: 100%;
+  z-index: 20;
+}
+
+.form {
+  display: flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 10px 0 12px;
+  border-radius: 17px;
+  background-color: var(--qq-search-bg);
+  transition: background-color 0.16s ease, box-shadow 0.16s ease;
+
+  input {
+    flex: auto;
+    min-width: 0;
+    height: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--qq-text-primary);
+    font-size: 13px;
+    padding: 0 6px;
+
+    &::placeholder {
+      color: var(--qq-text-muted);
     }
   }
 }
 
+.active .form {
+  background-color: var(--qq-search-focus-bg);
+}
 
+.searchIconBtn,
+.clearBtn {
+  flex: none;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--qq-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--qq-text-primary);
+  }
+}
+
+.list {
+  position: absolute;
+  top: 40px;
+  left: 0;
+  right: 0;
+  border-radius: 10px;
+  background-color: var(--qq-surface-elevated);
+  box-shadow: var(--qq-shadow-md);
+  border: 1px solid var(--qq-border);
+  overflow: hidden;
+  transition: height 0.2s ease;
+  font-size: 13px;
+
+  ul {
+    padding: 6px 0;
+  }
+
+  li {
+    cursor: pointer;
+    padding: 8px 14px;
+    color: var(--qq-text-primary);
+    transition: background-color 0.12s ease;
+    line-height: 1.3;
+
+    span {
+      .mixin-ellipsis-1();
+    }
+
+    &.select,
+    &:hover {
+      background-color: var(--qq-row-hover-bg);
+    }
+  }
+}
 </style>

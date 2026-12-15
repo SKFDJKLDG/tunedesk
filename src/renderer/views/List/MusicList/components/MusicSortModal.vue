@@ -73,45 +73,34 @@ export default {
 @import '@renderer/assets/styles/layout.less';
 
 .main {
-  padding: 0 15px;
-  max-width: 530px;
-  min-width: 280px;
+  padding: 20px 24px 20px;
+  max-width: 460px;
+  min-width: 320px;
   display: flex;
   flex-flow: column nowrap;
   min-height: 0;
-  // max-height: 100%;
-  // overflow: hidden;
+  gap: 14px;
+  color: var(--qq-text-primary);
+
   h2 {
-    font-size: 13px;
-    color: var(--color-font);
-    line-height: 1.3;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--qq-text-primary);
+    line-height: 1.4;
     word-break: break-all;
-    // text-align: center;
-    padding: 15px 0 8px;
   }
 }
 
 .input {
-  // width: 100%;
-  // height: 26px;
-  padding: 8px 8px;
+  padding: 8px 12px;
 }
 .footer {
-  margin: 20px 0 15px auto;
+  margin-top: 4px;
+  display: flex;
+  justify-content: flex-end;
 }
 .btn {
-  // box-sizing: border-box;
-  // margin-left: 15px;
-  // margin-bottom: 15px;
-  // height: 36px;
-  // line-height: 36px;
-  // padding: 0 10px !important;
-  min-width: 70px;
-  // .mixin-ellipsis-1();
-
-  +.btn {
-    margin-left: 10px;
-  }
+  min-width: 82px;
 }
 
 

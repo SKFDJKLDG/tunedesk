@@ -126,38 +126,37 @@ export default {
 <style lang="less" module>
 @import '@renderer/assets/styles/layout.less';
 .main {
-  // padding: 15px;
-  // max-width: 400px;
-  min-width: 300px;
+  min-width: 360px;
   min-height: 0;
-  // max-height: 100%;
-  // overflow: hidden;
   display: flex;
   flex-flow: column nowrap;
   justify-content: center;
-  min-height: 0;
+  padding: 20px 22px 18px;
+  color: var(--qq-text-primary);
+
   h2 {
     flex: none;
     font-size: 16px;
-    color: var(--color-font);
+    font-weight: 700;
+    color: var(--qq-text-primary);
     line-height: 1.3;
-    text-align: center;
-    padding: 15px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--qq-border);
   }
   h3 {
-    font-size: 16px;
-    color: var(--color-font);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--qq-text-primary);
     line-height: 1.3;
-    padding-bottom: 15px;
-    font-size: 15px;
+    padding-bottom: 10px;
   }
 }
 .content {
   flex: auto;
-  padding: 15px;
+  padding: 14px 0;
   display: flex;
   flex-flow: column nowrap;
-  gap: 15px;
+  gap: 16px;
 }
 .theme {
   display: flex;
@@ -219,15 +218,11 @@ export default {
 }
 
 .note {
-  padding: 8px 15px;
-  font-size: 13px;
-  line-height: 1.25;
-  color: var(--color-font);
-  // p {
-  //   + p {
-  //     margin-top: 5px;
-  //   }
-  // }
+  padding-top: 10px;
+  border-top: 1px solid var(--qq-border);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--qq-text-muted);
 }
 
 </style>

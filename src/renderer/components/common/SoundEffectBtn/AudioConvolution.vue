@@ -136,17 +136,19 @@ onMounted(() => {
 }
 .label {
   flex: none;
-  // width: 50px;
   font-size: 12px;
+  color: var(--qq-text-secondary);
 }
 .value {
   flex: none;
   width: 40px;
   font-size: 12px;
+  color: var(--qq-text-muted);
+  font-variant-numeric: tabular-nums;
   text-align: center;
 
   &.active {
-    color: var(--color-primary-font);
+    color: var(--qq-accent-text);
   }
 }
 .saveList {

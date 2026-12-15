@@ -1,12 +1,12 @@
 <template>
   <teleport :to="teleport">
     <div v-if="showModal" ref="dom_container" :class="$style.container">
-      <transition enter-active-class="animated fadeIn" leave-active-class="animated fadeOut">
+      <transition name="qq-modal-fade">
         <div v-show="showContent" :class="[$style.modal, {[$style.filter]: filter}]" @click="bgClose && close()">
-          <transition :enter-active-class="inClass" :leave-active-class="outClass" @after-enter="$emit('after-enter', $event)" @after-leave="handleAfterLeave">
+          <transition name="qq-modal-scale" @after-enter="$emit('after-enter', $event)" @after-leave="handleAfterLeave">
             <div v-show="showContent" :class="$style.content" :style="contentStyle" @click.stop>
-              <header :class="$style.header">
-                <button v-if="closeBtn" type="button" @click="close">
+              <header v-if="closeBtn" :class="$style.header">
+                <button type="button" data-testid="qq-modal-close" @click="close">
                   <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" height="100%" viewBox="0 0 212.982 212.982" space="preserve">
                     <use xlink:href="#icon-delete" />
                   </svg>
@@ -241,75 +241,87 @@ export default {
 .modal {
   width: 100%;
   height: 100%;
-  // background-color: rgba(0, 0, 0, .2);
-  // background-color: rgba(255, 255, 255, .6);
-  // background-color: var(--color-primary-light-600-alpha-900);
-  // backdrop-filter: blur(4px);
-  // backdrop-filter: grayscale(70%);
+  background-color: var(--qq-modal-backdrop);
   display: grid;
   align-items: center;
   justify-items: center;
-  // will-change: transform;
 
   &.filter {
-    backdrop-filter: grayscale(70%);
+    backdrop-filter: blur(2px);
   }
-
-  // &:before {
-  //   .mixin-after();
-  //   position: absolute;
-  //   left: 0;
-  //   top: 0;
-  //   width: 100%;
-  //   height: 100%;
-  //   background-color: var(--color-000);
-  //   opacity: .6;
-  // }
 }
 
 .content {
   position: relative;
-  border-radius: 4px;
-  box-shadow: 0 0 4px rgba(0, 0, 0, .25);
-  overflow: hidden;
-  // max-height: 80%;
-  // max-width: 76%;
-  min-width: 220px;
-  position: relative;
+  border-radius: 12px;
+  border: 1px solid var(--qq-border);
+  box-shadow: var(--qq-shadow-lg);
+  scrollbar-width: thin;
+  scrollbar-color: var(--qq-scrollbar-thumb) transparent;
+  min-width: 260px;
+  max-width: 94vw;
+  max-height: 90vh;
+  overflow: auto;
   display: flex;
   flex-flow: column nowrap;
   z-index: 100;
-  background-color: var(--color-content-background);
+  background-color: var(--qq-surface-elevated);
+  color: var(--qq-text-primary);
 }
 
 .header {
   flex: none;
-  background-color: var(--color-primary-light-100-alpha-100);
+  background-color: var(--qq-surface-elevated);
+  border-bottom: 1px solid var(--qq-border);
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  height: 18px;
+  height: 32px;
+  padding: 0 6px;
 
   button {
     border: none;
+    border-radius: 6px;
     cursor: pointer;
-    padding: 4px 7px;
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     background-color: transparent;
-    color: var(--color-primary-dark-500-alpha-500);
+    color: var(--qq-text-muted);
     outline: none;
-    transition: background-color 0.2s ease;
+    transition: background-color 0.15s ease, color 0.15s ease;
     line-height: 0;
 
     svg {
-      height: .7em;
+      height: 11px;
     }
 
     &:hover {
-      background-color: var(--color-primary-dark-100-alpha-600);
+      background-color: var(--qq-btn-bg);
+      color: var(--qq-text-primary);
     }
-    &:active {
-      background-color: var(--color-primary-dark-200-alpha-600);
-    }
+  }
+}
+
+:global {
+  .qq-modal-fade-enter-active,
+  .qq-modal-fade-leave-active {
+    transition: opacity 0.16s ease;
+  }
+  .qq-modal-fade-enter-from,
+  .qq-modal-fade-leave-to {
+    opacity: 0;
+  }
+  .qq-modal-scale-enter-active,
+  .qq-modal-scale-leave-active {
+    transition: opacity 0.16s ease, transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .qq-modal-scale-enter-from,
+  .qq-modal-scale-leave-to {
+    opacity: 0;
+    transform: scale(0.96);
   }
 }
 

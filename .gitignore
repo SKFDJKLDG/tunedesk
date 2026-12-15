@@ -71,3 +71,8 @@ publish/assets
 publish/utils/githubToken.js
 
 src/**/*-internal.js
+
+# Local verification artifacts / temporary user data
+.tmp-*
+checks/screenshots/
+checks/tmp/

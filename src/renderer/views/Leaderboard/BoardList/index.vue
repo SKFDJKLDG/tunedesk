@@ -1,16 +1,14 @@
 <template>
-  <ul ref="dom_lists_list" class="scroll" :class="$style.listsContent">
+  <ul ref="dom_lists_list" class="scroll" :class="$style.boardStrip">
     <li
       v-for="(item, index) in list"
-      :key="item.id" :class="[$style.listsItem, { [$style.active]: item.id == boardId }, { [$style.clicked]: rightClickItemIndex == index }]"
-      :aria-label="item.name" @click="handleToggleList(item.id)" @contextmenu="handleRigthClick($event, index)"
+      :key="item.id"
+      :class="[$style.boardPill, { [$style.active]: item.id == boardId, [$style.clicked]: rightClickItemIndex == index }]"
+      :aria-label="item.name"
+      @click="handleToggleList(item.id)"
+      @contextmenu="handleRightClick($event, index)"
     >
-      <span :class="$style.listsLabel">
-        <transition name="list-active">
-          <svg-icon v-if="item.id == boardId" name="angle-right-solid" :class="$style.activeIcon" />
-        </transition>
-        {{ item.name }}
-      </span>
+      <span>{{ item.name }}</span>
     </li>
   </ul>
   <base-menu
@@ -66,20 +64,20 @@ const {
   menuClick,
 } = useMenu({ emit, list })
 
-const handleRigthClick = (event, index) => {
+const handleRightClick = (event, index) => {
   rightClickItemIndex.value = index
   showMenu(event, index)
 }
+
 const handleMenuClick = (action) => {
   if (rightClickItemIndex.value < 0) return
-  let index = rightClickItemIndex.value
+  const index = rightClickItemIndex.value
   rightClickItemIndex.value = -1
   menuClick(action, index, props.source)
 }
 
-
 watch(() => props.source, async(source) => {
-  // const source = (await getLeaderboardSetting()).source as LX.OnlineSource
+  if (!source) return
   let boardList = boards[source]
   if (boardList == null) setBoard(boardList = await getBoardsList(source), source)
   list.splice(0, list.length, ...boardList.list)
@@ -89,64 +87,45 @@ watch(() => props.source, async(source) => {
 })
 
 defineExpose({ hideMenu: handleMenuClick })
-
 </script>
 
 <style lang="less" module>
 @import '@renderer/assets/styles/layout.less';
 
-.listsContent {
-  flex: auto;
-  min-width: 0;
-  overflow-y: scroll;
-  // overflow-y: scroll !important;
-  // border-right: 1px solid rgba(0, 0, 0, 0.12);
+.boardStrip {
+  display: flex;
+  flex-flow: row nowrap;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 6px;
 }
-.listsItem {
-  position: relative;
-  transition: .3s ease;
-  transition-property: color, background-color;
-  background-color: transparent;
-  &:hover:not(.active) {
-    background-color: var(--color-primary-background-hover);
-    cursor: pointer;
+
+.boardPill {
+  flex: none;
+  height: 30px;
+  line-height: 30px;
+  padding: 0 14px;
+  border-radius: 15px;
+  font-size: 12.5px;
+  color: var(--qq-text-secondary);
+  background-color: var(--qq-btn-bg);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    background-color: var(--qq-btn-hover-bg);
+    color: var(--qq-text-primary);
   }
+
   &.active {
-    // background-color:
-    color: var(--color-primary);
+    background-color: var(--qq-accent-soft);
+    color: var(--qq-accent-text);
+    font-weight: 600;
   }
-  &.selected {
-    background-color: var(--color-primary-font-active);
-  }
+
   &.clicked {
-    background-color: var(--color-primary-background-hover);
-  }
-  &.editing {
-    padding: 0 10px;
-    background-color: var(--color-primary-background-hover);
-    .listsLabel {
-      display: none;
-    }
-    .listsInput {
-      display: block;
-    }
+    background-color: var(--qq-btn-active-bg);
   }
 }
-.activeIcon {
-  height: .9em;
-  width: .9em;
-  margin-left: -0.45em;
-  vertical-align: -0.05em;
-}
-.listsLabel {
-  display: block;
-  height: 100%;
-  padding: 0 10px;
-  font-size: 13px;
-  line-height: 36px;
-  .mixin-ellipsis-1();
-}
-
-
 </style>
-

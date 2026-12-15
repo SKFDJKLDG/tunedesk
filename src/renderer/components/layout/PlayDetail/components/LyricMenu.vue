@@ -1,6 +1,6 @@
 <template>
   <teleport to="#root">
-    <div ref="dom_menu" :class="$style.container" :style="menuStyles" :aria-hidden="!modelValue">
+    <div ref="dom_menu" :class="$style.container" :style="menuStyles" :aria-hidden="!modelValue" data-testid="qq-lyric-menu">
       <!-- <div :class="$style.group">
       <div :class="$style.title">{{ $t('lyric_menu__align') }}</div>
       <div :class="$style.subGroup">
@@ -215,12 +215,14 @@ export default {
   opacity: 0;
   transform: scale(0);
   transform-origin: 0 0 0;
-  transition: .14s ease;
+  transition: 0.14s ease;
   transition-property: transform, opacity;
-  border-radius: @radius-border;
-  background-color: var(--color-content-background);
-  box-shadow: 0 1px 8px 0 rgba(0,0,0,.2);
-  z-index: 10;
+  border-radius: 10px;
+  background-color: var(--qq-surface-elevated);
+  border: 1px solid var(--qq-border);
+  box-shadow: var(--qq-shadow-md);
+  color: var(--qq-text-primary);
+  z-index: 80;
   overflow: hidden;
 }
 
@@ -230,8 +232,8 @@ export default {
 }
 .title {
   flex: auto;
-  padding: 10px 0 10px 10px;
-  color: var(--color-font-label);
+  padding: 10px 0 10px 12px;
+  color: var(--qq-text-muted);
   white-space: nowrap;
   min-width: 120px;
 }
@@ -250,25 +252,23 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  // color: @color-btn;
+  color: var(--qq-text-primary);
   padding: 0 10px;
   outline: none;
-  transition: @transition-normal;
-  transition-property: background-color, opacity;
+  transition: background-color 0.14s ease, opacity 0.14s ease;
   box-sizing: border-box;
   .mixin-ellipsis-1();
-  background-color: var(--color-content-background);
+  background-color: transparent;
   border: none;
 
   &:hover {
-    background-color: var(--color-primary-background-hover);
+    background-color: var(--qq-row-hover-bg);
   }
   &:active {
-    background-color: var(--color-primary-background-active);
+    background-color: var(--qq-btn-bg);
   }
   &.active {
-    background-color: var(--color-content-background);
-    color: var(--color-button-font-selected);
+    color: var(--qq-accent-text);
     cursor: default;
     opacity: 1;
   }

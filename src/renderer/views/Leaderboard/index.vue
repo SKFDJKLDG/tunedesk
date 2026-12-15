@@ -1,8 +1,16 @@
 <template>
   <div :class="$style.leaderboard">
-    <div :class="$style.lists">
-      <div :class="$style.listsSelect">
-        <base-selection :model-value="source" :class="$style.select" :list="sourceList" item-key="id" item-name="name" @update:model-value="handleToggleSource" />
+    <div :class="$style.topHeader">
+      <div :class="$style.titleRow">
+        <h1 :class="$style.pageTitle">排行榜</h1>
+        <base-selection
+          :model-value="source"
+          :class="$style.select"
+          :list="sourceList"
+          item-key="id"
+          item-name="name"
+          @update:model-value="handleToggleSource"
+        />
       </div>
       <BoardList ref="boardListRef" :board-id="boardId" :source="source" @show-menu="$refs.musicListRef?.hideMenu()" />
     </div>
@@ -20,7 +28,6 @@ import MusicList from './MusicList/index.vue'
 import { sources } from '@renderer/store/leaderboard/state'
 import { sourceNames } from '@renderer/store'
 import { useRoute, useRouter } from '@common/utils/vueRouter'
-
 
 const source = ref('')
 const boardId = ref(null)
@@ -46,7 +53,6 @@ const verifyQueryParams = async function(to, from, next) {
   boardId.value = _boardId
   void setLeaderboardSetting({ source: _source, boardId: _boardId })
 }
-
 
 export default {
   components: {
@@ -90,100 +96,43 @@ export default {
 .leaderboard {
   height: 100%;
   display: flex;
+  flex-direction: column;
   position: relative;
+  background-color: var(--qq-main-bg);
 }
-.header {
-  flex: none;
-  width: 100%;
-  display: flex;
-  flex-flow: row nowrap;
 
+.topHeader {
+  flex: none;
+  padding: 6px 28px 10px;
 }
-.tab {
-  flex: auto;
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
 }
+
+.pageTitle {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--qq-text-primary);
+  margin: 0;
+}
+
 .select {
   flex: none;
-  width: 80px;
-}
-.content {
-  flex: auto;
-  display: flex;
-  overflow: hidden;
-  flex-flow: column nowrap;
-}
-
-.lists {
-  flex: none;
-  width: 14.8%;
-  display: flex;
-  flex-flow: column nowrap;
-}
-.listsHeader {
-  position: relative;
-}
-
-.listsSelect {
-  font-size: 12px;
-
-  &:hover {
-    :global(.icon) {
-      opacity: 1;
-    }
-  }
-
-  >:global(.content) {
-    display: block;
-    width: 100%;
-  }
-  :global(.label-content) {
-    background-color: transparent !important;
-    line-height: 38px;
-    height: 38px;
-    border-radius: 0;
-    &:hover {
-      background: none !important;
-    }
-  }
-  :global(.label) {
-    color: var(--color-font) !important;
-  }
-  :global(.icon) {
-    opacity: .6;
-    transition: opacity .3s ease;
-  }
-
-  :global(.selection-list) {
-    max-height: 500px;
-    box-shadow: 0 1px 8px 0 rgba(0,0,0,.2);
-    li {
-      // background-color: var(--color-main-background);
-      line-height: 38px;
-      font-size: 13px;
-      &:hover {
-        background-color: var(--color-button-background-hover);
-      }
-      &:active {
-        background-color: var(--color-button-background-active);
-      }
-    }
-  }
-  // line-height: 38px;
-  // padding: 0 10px;
-  border-bottom: var(--color-list-header-border-bottom);
-  flex: none;
+  width: 112px;
+  font-size: 12.5px;
 }
 
 .list {
   position: relative;
   overflow: hidden;
-  height: 100%;
   flex: auto;
+  min-height: 0;
   display: flex;
   flex-flow: column nowrap;
-  // .noItem {
-
-  // }
 }
-
 </style>

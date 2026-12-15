@@ -1,33 +1,56 @@
-<template lang="pug">
-transition(enter-active-class="animated slideInRight" leave-active-class="animated slideOutDown" @after-enter="handleAfterEnter" @after-leave="handleAfterLeave")
-  div(v-if="isShowPlayerDetail" :class="[$style.container, { fullscreen: isFullscreen }]" @contextmenu="handleContextMenu")
-    div(:class="$style.bg")
-    //- div(:class="$style.bg" :style="bgStyle")
-    //- div(:class="$style.bg2")
-    ControlBtnsLeftHeader(v-if="appSetting['common.controlBtnPosition'] == 'left'")
-    ControlBtnsRightHeader(v-else)
-    div(:class="[$style.main, {[$style.showComment]: isShowPlayComment}]")
-      div.left(:class="$style.left")
-        //- div(:class="$style.info")
-        div(:class="$style.info")
-          img(v-if="musicInfo.pic" :class="$style.img" :src="musicInfo.pic")
-          div.description(:class="['scroll', $style.description]")
-            p {{ $t('player__music_name') }}{{ musicInfo.name }}
-            p {{ $t('player__music_singer') }}{{ musicInfo.singer }}
-            p(v-if="musicInfo.album") {{ $t('player__music_album') }}{{ musicInfo.album }}
+<template>
+  <transition name="qq-detail-slide" @after-enter="handleAfterEnter" @after-leave="handleAfterLeave">
+    <div v-if="isShowPlayerDetail" :class="[$style.container, { fullscreen: isFullscreen }]" data-testid="qq-play-detail" @contextmenu="handleContextMenu">
+      <div :class="$style.bgLayer" :style="bgStyle" />
+      <div :class="$style.bgScrim" />
 
-      transition(enter-active-class="animated fadeIn" leave-active-class="animated fadeOut")
-        LyricPlayer(v-if="visibled")
-      music-comment(v-if="visibled" :class="$style.comment" :show="isShowPlayComment" :music-info="playMusicInfo.musicInfo" @close="hideComment")
-    transition(enter-active-class="animated fadeIn" leave-active-class="animated fadeOut")
-      play-bar(v-if="visibled")
-    transition(enter-active-class="animated-slow fadeIn" leave-active-class="animated-slow fadeOut")
-      common-audio-visualizer(v-if="appSetting['player.audioVisualization'] && visibled")
+      <ControlBtnsRightHeader />
+
+      <div :class="[$style.main, { [$style.showComment]: isShowPlayComment }]">
+        <div class="left" :class="$style.left">
+          <div :class="$style.coverCard">
+            <img v-if="musicInfo.pic" :class="$style.img" :src="musicInfo.pic">
+            <div v-else :class="$style.coverPlaceholder">
+              <svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.3">
+                <path d="M9 18V5l12-2v13" />
+                <circle cx="6" cy="18" r="3" />
+                <circle cx="18" cy="16" r="3" />
+              </svg>
+            </div>
+          </div>
+          <div class="description" :class="$style.description">
+            <h2 :class="$style.trackTitle" :title="musicInfo.name">{{ musicInfo.name || '暂无播放' }}</h2>
+            <p :class="$style.trackMeta">
+              <span>{{ musicInfo.singer || '未知歌手' }}</span>
+              <span v-if="musicInfo.album"> · {{ musicInfo.album }}</span>
+            </p>
+          </div>
+        </div>
+
+        <transition enter-active-class="animated fadeIn" leave-active-class="animated fadeOut">
+          <LyricPlayer v-if="visibled" />
+        </transition>
+
+        <music-comment
+          v-if="visibled"
+          :class="$style.comment"
+          :show="isShowPlayComment"
+          :music-info="playMusicInfo.musicInfo"
+          @close="hideComment"
+        />
+      </div>
+
+      <transition enter-active-class="animated fadeIn" leave-active-class="animated fadeOut">
+        <play-bar v-if="visibled" />
+      </transition>
+
+
+    </div>
+  </transition>
 </template>
 
-
 <script>
-import { ref, watch } from '@common/utils/vueTools'
+import { computed, ref, watch } from '@common/utils/vueTools'
 import { isFullscreen } from '@renderer/store'
 import {
   isShowPlayerDetail,
@@ -43,7 +66,6 @@ import {
 import LyricPlayer from './LyricPlayer.vue'
 import PlayBar from './PlayBar.vue'
 import MusicComment from './components/MusicComment/index.vue'
-import ControlBtnsLeftHeader from './ControlBtnsLeftHeader.vue'
 import ControlBtnsRightHeader from './ControlBtnsRightHeader.vue'
 import { registerAutoHideMounse, unregisterAutoHideMounse } from './autoHideMounse'
 import { appSetting } from '@renderer/store/setting'
@@ -52,7 +74,6 @@ import { closeWindow, maxWindow, minWindow, setFullScreen } from '@renderer/util
 export default {
   name: 'CorePlayDetail',
   components: {
-    ControlBtnsLeftHeader,
     ControlBtnsRightHeader,
     LyricPlayer,
     PlayBar,
@@ -60,12 +81,19 @@ export default {
   },
   setup() {
     const visibled = ref(false)
-
     let clickTime = 0
+
+    const bgStyle = computed(() => {
+      if (appSetting['playDetail.pure'] || !musicInfo.pic) return {}
+      return {
+        backgroundImage: `url("${musicInfo.pic}")`,
+      }
+    })
 
     const hide = () => {
       setShowPlayerDetail(false)
     }
+
     const handleContextMenu = () => {
       if (window.performance.now() - clickTime > 400) {
         clickTime = window.performance.now()
@@ -81,22 +109,23 @@ export default {
 
     const handleAfterEnter = () => {
       if (isFullscreen.value) registerAutoHideMounse()
-
       visibled.value = true
     }
 
     const handleAfterLeave = () => {
       setShowPlayLrcSelectContentLrc(false)
-      hideComment(false)
+      hideComment()
       visibled.value = false
-
       unregisterAutoHideMounse()
     }
 
-    watch(isFullscreen, isFullscreen => {
-      (isFullscreen ? registerAutoHideMounse : unregisterAutoHideMounse)()
-    })
+    watch(isShowPlayerDetail, (val) => {
+      if (val) visibled.value = true
+    }, { immediate: true })
 
+    watch(isFullscreen, val => {
+      (val ? registerAutoHideMounse : unregisterAutoHideMounse)()
+    })
 
     return {
       appSetting,
@@ -104,6 +133,7 @@ export default {
       isShowPlayerDetail,
       isShowPlayComment,
       musicInfo,
+      bgStyle,
       hide,
       handleContextMenu,
       hideComment,
@@ -130,97 +160,68 @@ export default {
 }
 </script>
 
-
 <style lang="less" module>
 @import '@renderer/assets/styles/layout.less';
-
-@control-btn-width: @height-toolbar * .26;
 
 .container {
   position: absolute;
   display: flex;
   flex-flow: column nowrap;
-  width: 100%;
-  height: 100%;
-  top: 0;
-  left: 0;
-  background-color: var(--color-content-background);
-  z-index: 10;
-  // -webkit-app-region: drag;
+  inset: 0;
+  background-color: #141619;
+  z-index: 30;
   overflow: hidden;
   border-radius: @radius-border;
-  color: var(--color-font);
-  // border-left: 12px solid var(--color-primary-alpha-900);
+  color: rgba(255, 255, 255, 0.92);
   -webkit-app-region: no-drag;
   contain: strict;
-
   box-sizing: border-box;
 
   * {
     box-sizing: border-box;
   }
 }
-.bg {
+
+.bgLayer {
   position: absolute;
-  width: 100%;
-  height: 100%;
-  top: 0;
-  left: 0;
-  background: var(--background-image) var(--background-image-position) no-repeat;
-  background-size: var(--background-image-size);
-  // background-size: 110% 110%;
-  // filter: blur(60px);
-  opacity: .7;
-  z-index: -1;
-  &:before {
-    content: '';
-    display: block;
-    width: 100%;
-    height: 100%;
-    background-color: var(--color-app-background);
-  }
-  &:after {
-    position: absolute;
-    left: 0;
-    top: 0;
-    content: '';
-    display: block;
-    width: 100%;
-    height: 100%;
-    background-color: var(--color-main-background);
-  }
+  inset: -40px;
+  background-size: cover;
+  background-position: center;
+  filter: blur(64px) saturate(1.45) brightness(0.75);
+  transform: scale(1.12);
+  z-index: -2;
+  animation: drift 22s ease-in-out infinite alternate;
+  transition: background-image 0.6s ease;
 }
-// .bg2 {
-//   position: absolute;
-//   width: 100%;
-//   height: 100%;
-//   top: 0;
-//   left: 0;
-//   z-index: -1;
-//   background-color: rgba(255, 255, 255, .8);
-// }
+
+@keyframes drift { to { transform: translate(3%, -2%) scale(1.24); } }
+.bgScrim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 28% 40%, rgba(28, 34, 42, 0.56), rgba(14, 16, 20, 0.84));
+  z-index: -1;
+}
 
 .main {
   flex: auto;
   min-height: 0;
   overflow: hidden;
   display: flex;
-  margin: 0 30px;
+  align-items: center;
+  margin: 0 56px;
+  gap: 48px;
   position: relative;
 
   &.showComment {
+    gap: 20px;
+
     :global {
       .left {
-        flex-basis: 18%;
-        .description p {
-          font-size: 12px;
-        }
+        flex-basis: 21%;
       }
       .right {
-        flex-basis: 30%;
-        .lyricSelectContent {
-          font-size: 14px;
-        }
+        flex-basis: 24%;
+        padding-right: 8px;
       }
       .comment {
         opacity: 1;
@@ -229,54 +230,85 @@ export default {
     }
   }
 }
+
 .left {
-  flex: 0 0 40%;
+  flex: 0 0 38%;
   display: flex;
   flex-flow: column nowrap;
   align-items: center;
-  padding: 13px;
+  justify-content: center;
   overflow: hidden;
   transition: flex-basis @transition-normal;
 }
 
-.info {
-  display: flex;
-  flex-flow: column nowrap;
-  justify-content: flex-start;
-  max-width: 300px;
-  min-height: 0;
-}
-.img {
+.coverCard {
+  width: clamp(170px, min(25vw, 36vh), 380px);
+  height: clamp(170px, min(25vw, 36vh), 380px);
   max-width: 100%;
-  max-height: 80%;
-  min-width: 100%;
-  box-shadow: 0 0 6px var(--color-primary-alpha-500);
-  border-radius: 6px;
-  opacity: .8;
-}
-.description {
-  max-width: 300px;
-  margin-top: 15px;
-  padding-bottom: 15px;
-  min-height: 0;
-  p {
-    line-height: 1.5;
-    font-size: 14px;
-    overflow-wrap: break-word;
-  }
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48);
+  background-color: rgba(255, 255, 255, 0.06);
 }
 
+.img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.coverPlaceholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.description {
+  width: clamp(170px, min(25vw, 36vh), 380px);
+  max-width: 100%;
+  margin-top: 22px;
+  text-align: center;
+}
+
+.trackTitle {
+  font-size: 20px;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin: 0 0 6px;
+  .mixin-ellipsis-1();
+}
+
+.trackMeta {
+  font-size: 13.5px;
+  color: rgba(255, 255, 255, 0.68);
+  .mixin-ellipsis-1();
+}
 
 .comment {
   position: absolute;
   right: 0;
   top: 0;
-  width: 50%;
+  width: 46%;
   height: 100%;
-  opacity: 1;
-  margin-left: 10px;
+  opacity: 0;
   transform: scaleX(0);
+  background-color: rgba(22, 24, 28, 0.92);
+  border-radius: 12px;
 }
 
-
+:global {
+  .qq-detail-slide-enter-active,
+  .qq-detail-slide-leave-active {
+    transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.18s ease;
+  }
+  .qq-detail-slide-enter-from,
+  .qq-detail-slide-leave-to {
+    transform: translateY(100%);
+    opacity: 0.4;
+  }
+}
 </style>

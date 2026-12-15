@@ -1,94 +1,102 @@
 <template>
-  <div v-show="!isFullscreen" ref="dom_btns" :class="$style.control">
-    <button type="button" :class="[$style.btn, $style.min]" :aria-label="$t('min')" ignore-tip :title="$t('min')" @click="minWindow">
-      <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" height="60%" viewBox="0 0 24 24" space="preserve">
-        <use xlink:href="#icon-window-minimize-2" />
+  <div ref="dom_btns" :class="$style.control">
+    <button
+      type="button"
+      :class="$style.btn"
+      :aria-label="$t('min')"
+      title="最小化"
+      @click="minWindow"
+    >
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+        <line x1="5" y1="12" x2="19" y2="12" />
       </svg>
     </button>
-    <button type="button" :class="[$style.btn, $style.close]" :aria-label="$t('close')" ignore-tip :title="$t('close')" @click="closeWindow">
-      <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" height="60%" viewBox="0 0 24 24" space="preserve">
-        <use xlink:href="#icon-window-close-2" />
+    <button
+      type="button"
+      :class="$style.btn"
+      :title="isFullscreen ? '退出全屏' : maximized ? '还原' : '最大化'"
+      @click="toggleFullscreen"
+    >
+      <svg v-if="maximized || isFullscreen" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="6" y="8" width="10" height="10" rx="1.5" />
+        <path d="M9 8V6.5A1.5 1.5 0 0 1 10.5 5H17.5A1.5 1.5 0 0 1 19 6.5V13.5A1.5 1.5 0 0 1 17.5 15H16" />
+      </svg>
+      <svg v-else viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="5" y="5" width="14" height="14" rx="2" />
+      </svg>
+    </button>
+    <button
+      type="button"
+      :class="[$style.btn, $style.close]"
+      :aria-label="$t('close')"
+      title="关闭"
+      @click="closeWindow"
+    >
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+        <line x1="6" y1="6" x2="18" y2="18" />
+        <line x1="18" y1="6" x2="6" y2="18" />
       </svg>
     </button>
   </div>
 </template>
 
-<script setup>
-import { minWindow, closeWindow } from '@renderer/utils/ipc'
-import { onMounted, onBeforeUnmount, ref, useCssModule } from '@common/utils/vueTools'
-// import { getRandom } from '../../utils'
+<script setup lang="ts">
+import { minWindow, closeWindow, setFullScreen, maxWindow, windowMaximized } from '@renderer/utils/ipc'
+import { ref, onBeforeUnmount } from '@common/utils/vueTools'
 import { isFullscreen } from '@renderer/store'
 
 const dom_btns = ref()
 
-const cssModule = useCssModule()
+const maximized = ref(false)
+const syncMax = () => { void windowMaximized().then(value => { maximized.value = value }) }
+window.addEventListener('resize', syncMax)
+onBeforeUnmount(() => { window.removeEventListener('resize', syncMax) })
+syncMax()
 
-const handle_focus = () => {
-  if (!dom_btns.value) return
-  for (const node of dom_btns.value.childNodes) {
-    if (node.tagName != 'BUTTON') continue
-    node.classList.remove(cssModule.hover)
+const toggleFullscreen = () => {
+  if (!isFullscreen.value) {
+    maxWindow()
+    return
   }
+  void setFullScreen(!isFullscreen.value).then((fullscreen) => {
+    isFullscreen.value = fullscreen
+  })
 }
-const getBtnEl = (el) => el.tagName == 'BUTTON' || !el ? el : getBtnEl(el.parentNode)
-const handle_mouseover = (event) => {
-  const btn = getBtnEl(event.target)
-  if (!btn) return
-  btn.classList.add(cssModule.hover)
-}
-const handle_mouseout = (event) => {
-  const btn = getBtnEl(event.target)
-  if (!btn) return
-  btn.classList.remove(cssModule.hover)
-}
-
-
-onMounted(() => {
-  window.app_event.on('focus', handle_focus)
-  dom_btns.value.addEventListener('mouseover', handle_mouseover)
-  dom_btns.value.addEventListener('mouseout', handle_mouseout)
-})
-onBeforeUnmount(() => {
-  window.app_event.off('focus', handle_focus)
-  dom_btns.value.removeEventListener('mouseover', handle_mouseover)
-  dom_btns.value.removeEventListener('mouseout', handle_mouseout)
-})
-
 </script>
-
 
 <style lang="less" module>
 @import '@renderer/assets/styles/layout.less';
 
 .control {
   display: flex;
-  align-self: flex-start;
+  align-items: center;
+  gap: 2px;
   -webkit-app-region: no-drag;
-  height: 30px;
-
-  .btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-    width: 46px;
-    height: 30px;
-    background: none;
-    border: none;
-    outline: none;
-    padding: 1px;
-    cursor: pointer;
-    color: var(--color-font-label);
-    transition: background-color 0.2s ease-in-out;
-    &.hover {
-      &.min, &.max {
-        background-color: var(--color-button-background-hover);
-      }
-      &.close {
-        background-color: var(--color-btn-close);
-      }
-    }
-  }
+  flex: none;
 }
 
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 30px;
+  border-radius: 6px;
+  background: transparent;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  color: var(--qq-text-secondary);
+  transition: background-color 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    background-color: var(--qq-btn-bg);
+    color: var(--qq-text-primary);
+  }
+
+  &.close:hover {
+    background-color: #E81123;
+    color: #FFFFFF;
+  }
+}
 </style>

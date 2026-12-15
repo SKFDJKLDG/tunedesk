@@ -138,15 +138,14 @@ export default {
 }
 
 .label {
-  background-color: var(--color-button-background);
-  padding: 0 10px;
-  transition: background-color @transition-normal;
-  height: @selection-height;
-  // line-height: 27px;
+  background-color: var(--qq-btn-bg);
+  padding: 0 12px;
+  transition: background-color 0.16s ease;
+  height: 32px;
   line-height: 1.5;
   box-sizing: border-box;
-  color: var(--color-button-font);
-  border-radius: @form-radius;
+  color: var(--qq-text-primary);
+  border-radius: 16px;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -160,17 +159,17 @@ export default {
     margin-left: 7px;
     line-height: 0;
     svg {
-      width: 1em;
+      width: 0.9em;
       transition: transform .2s ease;
       transform: rotate(0);
     }
   }
 
   &:hover {
-    background-color: var(--color-button-background-hover);
+    background-color: var(--qq-btn-hover-bg);
   }
   &:active {
-    background-color: var(--color-button-background-active);
+    background-color: var(--qq-btn-active-bg);
   }
 }
 
@@ -179,37 +178,42 @@ export default {
   top: 0;
   left: 0;
   width: 100%;
-  background-color: var(--color-content-background);
+  background-color: var(--qq-surface-elevated);
+  border: 1px solid var(--qq-border);
   opacity: 0;
   transform: scaleY(0) translateY(0);
   transform-origin: 0 (@selection-height / 2) 0;
-  transition: .25s ease;
+  transition: .2s ease;
   transition-property: transform, opacity;
-  z-index: 10;
-  border-radius: @form-radius;
-  box-shadow: 0 0 4px rgba(0, 0, 0, .15);
+  z-index: 30;
+  border-radius: 10px;
+  padding: 4px;
+  box-sizing: border-box;
+  box-shadow: var(--qq-shadow-md);
   overflow: auto;
-  max-height: 200px;
+  max-height: 220px;
 }
 .listItem {
   cursor: pointer;
   padding: 0 10px;
-  line-height: @selection-height;
-  // color: var(--color-button-font);
+  border-radius: 6px;
+  line-height: 30px;
+  color: var(--qq-text-primary);
   outline: none;
-  transition: background-color @transition-normal;
+  transition: background-color 0.14s ease, color 0.14s ease;
   background-color: transparent;
   box-sizing: border-box;
   .mixin-ellipsis-1();
 
   &:hover {
-    background-color: var(--color-button-background-hover);
+    background-color: var(--qq-row-hover-bg);
   }
   &:active {
-    background-color: var(--color-button-background-active);
+    background-color: var(--qq-nav-active-bg);
   }
   &.active {
-    color: var(--color-button-font);
+    color: var(--qq-accent-text);
+    font-weight: 600;
   }
 }
 

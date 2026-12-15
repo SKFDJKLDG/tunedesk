@@ -93,14 +93,17 @@ export default {
 
 .input {
   display: inline-block;
-  border: none;
-  border-radius: @form-radius;
-  padding: 7px 8px;
-  color: var(--color-button-font);
+  border: 1px solid var(--qq-border);
+  border-radius: 10px;
+  box-sizing: border-box;
+  &::placeholder { color: var(--qq-text-muted); }
+  &:focus-visible { box-shadow: 0 0 0 2px var(--qq-row-selected-bg); }
+  padding: 7px 10px;
+  color: var(--qq-text-primary);
   outline: none;
-  transition: background-color 0.2s ease;
-  background-color: var(--color-primary-background);
-  font-size: 13.3px;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+  background-color: var(--qq-search-bg);
+  font-size: 13px;
 
   &::-webkit-outer-spin-button,
   &::-webkit-inner-spin-button {
@@ -113,10 +116,8 @@ export default {
   }
 
   &:hover, &:focus {
-    background-color: var(--color-primary-background-hover);
-  }
-  &:active {
-    background-color: var(--color-primary-background-active);
+    background-color: var(--qq-search-focus-bg);
+    border-color: var(--qq-accent);
   }
 }
 

@@ -1,16 +1,17 @@
 <template>
   <teleport to="#root">
-    <ul ref="dom_menu" :class="$style.list" :style="menuStyles" role="toolbar" :aria-hidden="!modelValue">
+    <ul ref="dom_menu" :class="$style.list" :style="menuStyles" role="menu" data-testid="qq-context-menu" :aria-hidden="!modelValue">
       <li
         v-for="item in menus"
         v-show="!item.hide && (item.action == 'download' ? appSetting['download.enable'] : true)"
         :key="item.action"
         :class="$style.listItem"
-        role="tab"
-        tabindex="0"
+        role="menuitem"
+        :tabindex="item.disabled ? -1 : 0"
         :aria-label="item[itemName]"
         ignore-tip
         :disabled="item.disabled ? true : null"
+        @keydown.enter.space.prevent="menuClick(item)"
         @click="menuClick(item)"
       >
         {{ item[itemName] }}
@@ -84,39 +85,39 @@ export default {
 @import '@renderer/assets/styles/layout.less';
 
 .list {
-  font-size: 12px;
+  font-size: 12.5px;
   position: absolute;
   opacity: 0;
-  transform: scale(0);
+  transform: scale(0.92);
   transform-origin: 0 0 0;
   transition: .14s ease;
   transition-property: transform, opacity;
-  border-radius: @radius-border;
-  background-color: var(--color-content-background);
-  box-shadow: 0 1px 8px 0 rgba(0,0,0,.2);
-  z-index: 10;
+  border-radius: 10px;
+  padding: 5px;
+  background-color: var(--qq-surface-elevated);
+  border: 1px solid var(--qq-border);
+  box-shadow: var(--qq-shadow-md);
+  z-index: 60;
   overflow: hidden;
-  // will-change: transform;
 }
 .listItem {
   cursor: pointer;
-  min-width: 96px;
-  line-height: 34px;
-  // color: var(--color-button-font);
-  padding: 0 10px;
-  text-align: center;
+  min-width: 118px;
+  line-height: 32px;
+  padding: 0 12px;
+  border-radius: 6px;
+  text-align: left;
+  color: var(--qq-text-primary);
   outline: none;
-  transition: @transition-normal;
-  transition-property: background-color, opacity;
+  transition: background-color 0.14s ease, color 0.14s ease;
   box-sizing: border-box;
   .mixin-ellipsis-1();
-  // background-color: var(--color-primary-light-600-alpha-800);
 
-  &:hover {
-    background-color: var(--color-primary-background-hover);
+  &:hover, &:focus-visible {
+    background-color: var(--qq-row-hover-bg);
   }
   &:active {
-    background-color: var(--color-primary-background-active);
+    background-color: var(--qq-nav-active-bg);
   }
 
   &[disabled] {

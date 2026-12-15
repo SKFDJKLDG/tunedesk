@@ -1,0 +1,393 @@
+// TuneDesk QQ Music Style Design Tokens (Light Default + Dark Mode)
+// High-specificity selectors override LX Music's legacy :root green theme variables
+// so every view, modal, menu, and settings panel stays visually cohesive.
+
+html,
+html[data-qq-theme='light'] {
+  // ---- QQ Music Semantic Tokens (Light - Default) ----
+  --qq-sidebar-bg: #F2F2F2;
+  --qq-main-bg: #FAFAFA;
+  --qq-surface-card: #FFFFFF;
+  --qq-surface-elevated: #FFFFFF;
+  --qq-player-bg: #F6F6F6;
+
+  --qq-sidebar-card-bg: #E7E7E7;
+  --qq-sidebar-card-hover: #DCDCDC;
+  --qq-nav-active-bg: #E1E1E1;
+  --qq-nav-hover-bg: #E8E8E8;
+  --qq-search-bg: #E6E6E6;
+  --qq-search-focus-bg: #DFDFDF;
+  --qq-btn-bg: #E8E8E8;
+  --qq-btn-hover-bg: #DCDCDC;
+  --qq-btn-active-bg: #D0D0D0;
+  --qq-pill-bg: #EAEAEA;
+
+  --qq-row-alt-bg: #F4F4F4;
+  --qq-row-hover-bg: #EFEFEF;
+  --qq-row-selected-bg: #E6F6F0;
+  --qq-cover-fallback-bg: #E6E6E6;
+  --qq-cover-fallback-icon: #A0A0A0;
+
+  --qq-text-primary: #1A1A1A;
+  --qq-text-secondary: #595959;
+  --qq-text-muted: #8C8C8C;
+  --qq-text-disabled: #B8B8B8;
+
+  --qq-border: #EAEAEA;
+  --qq-border-strong: #DCDCDC;
+  --qq-border-dashed: #CCCCCC;
+
+  --qq-accent: #1ECC94;
+  --qq-accent-hover: #18B884;
+  --qq-accent-active: #14A374;
+  --qq-accent-text: #00BE74;
+  --qq-accent-soft: rgba(30, 204, 148, 0.12);
+  --qq-play-icon-on-accent: #141414;
+
+  --qq-heart-active: #FF5252;
+  --qq-badge-sq: #E59838;
+  --qq-badge-hq: #1ECC94;
+  --qq-badge-source-bg: rgba(0, 0, 0, 0.05);
+  --qq-badge-source-text: #767676;
+
+  --qq-progress-track: #E2E2E2;
+  --qq-scrollbar-thumb: rgba(0, 0, 0, 0.16);
+  --qq-scrollbar-thumb-hover: rgba(0, 0, 0, 0.30);
+  --qq-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --qq-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --qq-shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.16);
+  --qq-modal-backdrop: rgba(0, 0, 0, 0.28);
+
+  // ---- Bridge Overrides for Legacy LX Variables ----
+  --background-image: none !important;
+  --color-app-background: var(--qq-sidebar-bg) !important;
+  --color-main-background: var(--qq-main-bg) !important;
+  --color-content-background: var(--qq-surface-card) !important;
+  --color-nav-font: var(--qq-text-primary) !important;
+  --color-font: var(--qq-text-primary) !important;
+  --color-font-label: var(--qq-text-muted) !important;
+
+  --color-primary: var(--qq-accent) !important;
+  --color-theme: var(--qq-accent) !important;
+  --color-primary-font: var(--qq-accent-text) !important;
+  --color-primary-font-hover: var(--qq-accent-hover) !important;
+  --color-primary-font-active: var(--qq-accent-active) !important;
+  --color-primary-dark-100: #18B884 !important;
+  --color-primary-dark-200: #14A374 !important;
+  --color-primary-dark-500-alpha-200: #141414 !important;
+  --color-primary-dark-500-alpha-500: #595959 !important;
+  --color-primary-alpha-100: rgba(30, 204, 148, 0.90) !important;
+  --color-primary-alpha-300: rgba(30, 204, 148, 0.70) !important;
+  --color-primary-alpha-400: rgba(30, 204, 148, 0.60) !important;
+  --color-primary-alpha-500: rgba(30, 204, 148, 0.50) !important;
+  --color-primary-alpha-600: rgba(30, 204, 148, 0.40) !important;
+  --color-primary-alpha-700: rgba(30, 204, 148, 0.30) !important;
+  --color-primary-alpha-900: rgba(0, 0, 0, 0.06) !important;
+
+  --color-primary-light-100-alpha-100: #F2F2F2 !important;
+  --color-primary-light-100-alpha-200: #1ECC94 !important;
+  --color-primary-light-100-alpha-400: #1ECC94 !important;
+  --color-primary-light-100-alpha-500: rgba(30, 204, 148, 0.20) !important;
+  --color-primary-light-100-alpha-600: rgba(30, 204, 148, 0.25) !important;
+  --color-primary-light-100-alpha-800: var(--qq-progress-track) !important;
+  --color-primary-light-300-alpha-700: var(--qq-search-bg) !important;
+  --color-primary-light-400-alpha-700: var(--qq-btn-bg) !important;
+  --color-primary-light-600-alpha-100: var(--qq-surface-card) !important;
+  --color-primary-light-900-alpha-200: var(--qq-cover-fallback-bg) !important;
+  --color-primary-light-1000: var(--qq-main-bg) !important;
+
+  --color-primary-background: var(--qq-btn-bg) !important;
+  --color-primary-background-hover: var(--qq-row-hover-bg) !important;
+  --color-primary-background-active: var(--qq-row-selected-bg) !important;
+
+  --color-button-font: var(--qq-text-primary) !important;
+  --color-button-font-selected: var(--qq-accent-text) !important;
+  --color-button-background: var(--qq-btn-bg) !important;
+  --color-button-background-selected: var(--qq-nav-active-bg) !important;
+  --color-button-background-hover: var(--qq-btn-hover-bg) !important;
+  --color-button-background-active: var(--qq-btn-active-bg) !important;
+  --color-list-header-border-bottom: 1px solid var(--qq-border) !important;
+  --color-btn-close: #E81123 !important;
+
+  --color-badge-primary: var(--qq-badge-sq) !important;
+  --color-badge-secondary: var(--qq-badge-hq) !important;
+  --color-badge-tertiary: var(--qq-text-muted) !important;
+
+  --color-000: #FFFFFF !important;
+  --color-050: #F7F7F7 !important;
+  --color-100: #EFEFEF !important;
+  --color-200: #DFDFDF !important;
+  --color-400: #A8A8A8 !important;
+  --color-450: #8C8C8C !important;
+  --color-550: #757575 !important;
+  --color-850: #1A1A1A !important;
+}
+
+html[data-qq-theme='dark'] {
+  // ---- QQ Music Semantic Tokens (Dark Mode) ----
+  --qq-sidebar-bg: #171717;
+  --qq-main-bg: #1E1E1E;
+  --qq-surface-card: #252526;
+  --qq-surface-elevated: #2A2A2C;
+  --qq-player-bg: #171717;
+
+  --qq-sidebar-card-bg: #222223;
+  --qq-sidebar-card-hover: #2C2C2E;
+  --qq-nav-active-bg: #2A2A2A;
+  --qq-nav-hover-bg: #222223;
+  --qq-search-bg: #282828;
+  --qq-search-focus-bg: #323234;
+  --qq-btn-bg: #2A2A2A;
+  --qq-btn-hover-bg: #353538;
+  --qq-btn-active-bg: #3F3F42;
+  --qq-pill-bg: #2A2A2A;
+
+  --qq-row-alt-bg: #222223;
+  --qq-row-hover-bg: #262626;
+  --qq-row-selected-bg: rgba(30, 204, 148, 0.14);
+  --qq-cover-fallback-bg: #2A2A2C;
+  --qq-cover-fallback-icon: #68686C;
+
+  --qq-text-primary: #EFEFEF;
+  --qq-text-secondary: #A6A6A6;
+  --qq-text-muted: #787878;
+  --qq-text-disabled: #555555;
+
+  --qq-border: #2A2A2A;
+  --qq-border-strong: #38383A;
+  --qq-border-dashed: #363638;
+
+  --qq-accent: #1ECC94;
+  --qq-accent-hover: #24D99F;
+  --qq-accent-active: #18B884;
+  --qq-accent-text: #1ECC94;
+  --qq-accent-soft: rgba(30, 204, 148, 0.15);
+  --qq-play-icon-on-accent: #141414;
+
+  --qq-heart-active: #FF5B5B;
+  --qq-badge-sq: #E59838;
+  --qq-badge-hq: #1ECC94;
+  --qq-badge-source-bg: rgba(255, 255, 255, 0.08);
+  --qq-badge-source-text: #A0A0A0;
+
+  --qq-progress-track: #343436;
+  --qq-scrollbar-thumb: rgba(255, 255, 255, 0.16);
+  --qq-scrollbar-thumb-hover: rgba(255, 255, 255, 0.28);
+  --qq-shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+  --qq-shadow-md: 0 8px 28px rgba(0, 0, 0, 0.45);
+  --qq-shadow-lg: 0 14px 40px rgba(0, 0, 0, 0.58);
+  --qq-modal-backdrop: rgba(0, 0, 0, 0.55);
+
+  // ---- Bridge Overrides for Legacy LX Variables ----
+  --background-image: none !important;
+  --color-app-background: var(--qq-sidebar-bg) !important;
+  --color-main-background: var(--qq-main-bg) !important;
+  --color-content-background: var(--qq-surface-card) !important;
+  --color-nav-font: var(--qq-text-primary) !important;
+  --color-font: var(--qq-text-primary) !important;
+  --color-font-label: var(--qq-text-muted) !important;
+
+  --color-primary: var(--qq-accent) !important;
+  --color-theme: var(--qq-accent) !important;
+  --color-primary-font: var(--qq-accent-text) !important;
+  --color-primary-font-hover: var(--qq-accent-hover) !important;
+  --color-primary-font-active: var(--qq-accent-active) !important;
+  --color-primary-dark-100: #1ECC94 !important;
+  --color-primary-dark-200: #1ECC94 !important;
+  --color-primary-dark-500-alpha-200: #FFFFFF !important;
+  --color-primary-dark-500-alpha-500: #A6A6A6 !important;
+  --color-primary-alpha-100: rgba(30, 204, 148, 0.90) !important;
+  --color-primary-alpha-300: rgba(30, 204, 148, 0.70) !important;
+  --color-primary-alpha-400: rgba(30, 204, 148, 0.60) !important;
+  --color-primary-alpha-500: rgba(30, 204, 148, 0.50) !important;
+  --color-primary-alpha-600: rgba(30, 204, 148, 0.40) !important;
+  --color-primary-alpha-700: rgba(30, 204, 148, 0.30) !important;
+  --color-primary-alpha-900: rgba(255, 255, 255, 0.08) !important;
+
+  --color-primary-light-100-alpha-100: #252526 !important;
+  --color-primary-light-100-alpha-200: #1ECC94 !important;
+  --color-primary-light-100-alpha-400: #1ECC94 !important;
+  --color-primary-light-100-alpha-500: rgba(30, 204, 148, 0.22) !important;
+  --color-primary-light-100-alpha-600: rgba(30, 204, 148, 0.30) !important;
+  --color-primary-light-100-alpha-800: var(--qq-progress-track) !important;
+  --color-primary-light-300-alpha-700: var(--qq-search-bg) !important;
+  --color-primary-light-400-alpha-700: var(--qq-btn-bg) !important;
+  --color-primary-light-600-alpha-100: var(--qq-surface-elevated) !important;
+  --color-primary-light-900-alpha-200: var(--qq-cover-fallback-bg) !important;
+  --color-primary-light-1000: var(--qq-main-bg) !important;
+
+  --color-primary-background: var(--qq-btn-bg) !important;
+  --color-primary-background-hover: var(--qq-row-hover-bg) !important;
+  --color-primary-background-active: var(--qq-row-selected-bg) !important;
+
+  --color-button-font: var(--qq-text-primary) !important;
+  --color-button-font-selected: var(--qq-accent-text) !important;
+  --color-button-background: var(--qq-btn-bg) !important;
+  --color-button-background-selected: var(--qq-nav-active-bg) !important;
+  --color-button-background-hover: var(--qq-btn-hover-bg) !important;
+  --color-button-background-active: var(--qq-btn-active-bg) !important;
+  --color-list-header-border-bottom: 1px solid var(--qq-border) !important;
+  --color-btn-close: #E81123 !important;
+
+  --color-badge-primary: var(--qq-badge-sq) !important;
+  --color-badge-secondary: var(--qq-badge-hq) !important;
+  --color-badge-tertiary: var(--qq-text-muted) !important;
+
+  --color-000: #1E1E1E !important;
+  --color-050: #252526 !important;
+  --color-100: #2A2A2C !important;
+  --color-200: #38383A !important;
+  --color-400: #8C8C8C !important;
+  --color-450: #8C8C8C !important;
+  --color-550: #9E9E9E !important;
+  --color-850: #EFEFEF !important;
+}
+
+// Shared QQ Music Typography & Micro-Badge Utilities
+body {
+  font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.qq-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 16px;
+  padding: 0 4px;
+  margin-left: 6px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.2px;
+  vertical-align: middle;
+  flex: none;
+  user-select: none;
+
+  &.qq-badge-sq {
+    color: var(--qq-badge-sq);
+    border: 1px solid var(--qq-badge-sq);
+  }
+  &.qq-badge-hq {
+    color: var(--qq-badge-hq);
+    border: 1px solid var(--qq-badge-hq);
+  }
+  &.qq-badge-source {
+    color: var(--qq-badge-source-text);
+    background-color: var(--qq-badge-source-bg);
+    border: none;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+}
+
+.qq-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 16px;
+  background-color: var(--qq-btn-bg);
+  color: var(--qq-text-primary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+
+  &:hover {
+    background-color: var(--qq-btn-hover-bg);
+  }
+  &:active {
+    background-color: var(--qq-btn-active-bg);
+    transform: scale(0.98);
+  }
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  &.primary {
+    background-color: var(--qq-accent);
+    color: var(--qq-play-icon-on-accent);
+    &:hover {
+      background-color: var(--qq-accent-hover);
+    }
+  }
+  &.active {
+    background-color: var(--qq-accent-soft);
+    color: var(--qq-accent-text);
+  }
+}
+
+.qq-checkbox {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  cursor: pointer;
+
+  input {
+    appearance: none;
+    -webkit-appearance: none;
+    margin: 0;
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    border: 1.5px solid var(--qq-border-strong);
+    background-color: var(--qq-surface-card);
+    cursor: pointer;
+    position: relative;
+    transition: background-color 0.14s ease, border-color 0.14s ease;
+
+    &:hover {
+      border-color: var(--qq-accent);
+    }
+
+    &:checked {
+      background-color: var(--qq-accent);
+      border-color: var(--qq-accent);
+
+      &::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: 45%;
+        width: 5px;
+        height: 9px;
+        box-sizing: border-box;
+        border: solid #FFFFFF;
+        border-width: 0 1.9px 1.9px 0;
+        transform: translate(-50%, -50%) rotate(42deg);
+      }
+    }
+
+    &:indeterminate {
+      background-color: var(--qq-accent);
+      border-color: var(--qq-accent);
+
+      &::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 8px;
+        height: 2px;
+        border-radius: 1px;
+        background-color: #FFFFFF;
+        transform: translate(-50%, -50%);
+      }
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+  }
+}

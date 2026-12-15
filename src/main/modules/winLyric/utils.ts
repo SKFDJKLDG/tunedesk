@@ -79,6 +79,7 @@ export const watchConfigKeys = [
   'desktopLyric.style.isFontWeightExtended',
   'desktopLyric.style.isZoomActiveLrc',
   'common.langId',
+  'player.lyricLanguage',
   'player.isShowLyricTranslation',
   'player.isShowLyricRoma',
   'player.isSwapLyricTranslationAndRoma',

@@ -13,7 +13,25 @@ declare namespace LX {
     type UserApiSources = Record<LX.Source, UserApiSourceInfo>
 
 
+    interface SyncRequest { repo: string, strict: boolean }
+    interface SyncResult {
+      list: UserApiInfo[]
+      synced: string[]
+      updated: string
+      added: number
+      changed: number
+      removed: number
+      blocked: string[]
+      failed: string[]
+      excluded: string[]
+    }
+
     interface UserApiInfoFull {
+      syncRepo?: string
+      syncSlug?: string
+      syncStatus?: '可用' | '异常' | '未标注'
+      syncedAt?: string
+      scriptHash?: string
       id: string
       name: string
       description: string
@@ -39,6 +57,13 @@ declare namespace LX {
       log: string
       updateUrl?: string
     }
+
+    interface Lane {
+      key: string
+      id?: string
+      request?: UserApiRequestParams
+    }
+    type LaneResult = UserApiSources | string | null
 
     interface UserApiRequestParams {
       requestKey: string

@@ -5,7 +5,7 @@
         v-show="!isShowLrcSelectContent"
         ref="dom_lyric"
         :class="['lyric', $style.lyric, { [$style.draging]: isMsDown }, { [$style.lrcActiveZoom]: isZoomActiveLrc }]" :style="lrcStyles"
-        @wheel="handleWheel" @mousedown="handleLyricMouseDown" @touchstart="handleLyricTouchStart"
+        @wheel.prevent="handleWheel" @scroll="locate" @pointerdown="down" @pointermove="move" @pointerup="up" @lostpointercapture="up"
         @contextmenu.stop="handleShowLyricMenu"
       >
         <div :class="['pre', $style.lyricSpace]" />
@@ -14,10 +14,10 @@
       </div>
     </transition>
     <transition enter-active-class="animated fadeIn" leave-active-class="animated fadeOut">
-      <div v-if="isShowLyricProgressSetting" v-show="isStopScroll && !isShowLrcSelectContent" :class="$style.skip">
-        <div ref="dom_skip_line" :class="$style.line" />
+      <div v-show="isStopScroll && !isShowLrcSelectContent" :class="$style.skip">
+        <div :class="$style.line" />
         <span :class="$style.label">{{ timeStr }}</span>
-        <base-btn :class="$style.skipBtn" @mouseenter="handleSkipMouseEnter" @mouseleave="handleSkipMouseLeave" @click="handleSkipPlay">
+        <base-btn :class="$style.skipBtn" data-testid="seek-line" aria-label="从此行播放" @click="handleSkipPlay">
           <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" height="50%" viewBox="0 0 1024 1024" space="preserve">
             <use xlink:href="#icon-play" />
           </svg>
@@ -67,23 +67,21 @@ export default {
   },
   setup() {
     const isZoomActiveLrc = computed(() => appSetting['playDetail.isZoomActiveLrc'])
-    const isShowLyricProgressSetting = computed(() => appSetting['playDetail.isShowLyricProgressSetting'])
 
     const {
       dom_lyric,
       dom_lyric_text,
-      dom_skip_line,
       isMsDown,
       isStopScroll,
       timeStr,
-      handleLyricMouseDown,
-      handleLyricTouchStart,
+      down,
+      move,
+      up,
+      locate,
       handleWheel,
       handleSkipPlay,
-      handleSkipMouseEnter,
-      handleSkipMouseLeave,
       handleScrollLrc,
-    } = useLyric({ isPlay, lyric, playProgress, isShowLyricProgressSetting })
+    } = useLyric({ isPlay, lyric, playProgress })
 
     const dom_lrc_select_content = useSelectAllLrc()
 
@@ -157,21 +155,19 @@ export default {
     return {
       dom_lyric,
       dom_lyric_text,
-      dom_skip_line,
       dom_lrc_select_content,
       isMsDown,
       timeStr,
-      handleLyricMouseDown,
-      handleLyricTouchStart,
+      down,
+      move,
+      up,
+      locate,
       handleWheel,
       handleSkipPlay,
-      handleSkipMouseEnter,
-      handleSkipMouseLeave,
       lyric,
       lrcStyles,
       lrcFontSize,
       isShowLrcSelectContent,
-      isShowLyricProgressSetting,
       isZoomActiveLrc,
       isStopScroll,
       lyricMenuVisible,
@@ -197,7 +193,10 @@ export default {
 @import '@renderer/assets/styles/layout.less';
 
 .right {
-  flex: 0 0 60%;
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+  min-height: 0;
   // padding: 0 30px;
   position: relative;
   transition: flex-basis @transition-normal;
@@ -206,27 +205,32 @@ export default {
   text-align: center;
   height: 100%;
   overflow: hidden;
-  font-size: var(--playDetail-lrc-font-size, 16px);
+  font-size: clamp(14px, var(--playDetail-lrc-font-size, 16px), 3.6vh);
   -webkit-mask-image: linear-gradient(transparent 0%, #fff 20%,  #fff 80%, transparent 100%);
+  position: relative;
+  touch-action: none;
+  -webkit-app-region: no-drag;
   cursor: grab;
   &.draging {
     cursor: grabbing;
   }
   :global {
     .font-lrc {
-      color: var(--color-450);
+      color: rgba(255, 255, 255, 0.56);
     }
     .line-content {
-      line-height: 1.2;
-      padding: calc(var(--playDetail-lrc-font-size, 16px) / 2) 1px;
+      cursor: pointer;
+      &:hover .font-lrc { color: white; }
+      line-height: 1.45;
+      padding: calc(var(--playDetail-lrc-font-size, 16px) / 2) 4px;
       overflow-wrap: break-word;
-      color: var(--color-450);
+      color: rgba(255, 255, 255, 0.56);
       transition: @transition-normal;
       transition-property: padding;
 
       .extended {
-        font-size: 0.8em;
-        margin-top: 5px;
+        font-size: 0.82em;
+        margin-top: 6px;
       }
       &.line-mode {
         .font-lrc {
@@ -235,7 +239,8 @@ export default {
         }
       }
       &.line-mode.active .font-lrc, &.font-mode.played .font-lrc {
-        color: var(--color-primary-dark-200);
+        color: #1ECC94;
+        font-weight: 600;
       }
       &.font-mode .extended .font-lrc {
         transition: @transition-slow;
@@ -248,8 +253,8 @@ export default {
           transition-property: font-size;
           font-size: 1em;
           background-repeat: no-repeat;
-          background-color: var(--color-450);
-          background-image: -webkit-linear-gradient(top, var(--color-primary-dark-200), var(--color-primary-dark-200));
+          background-color: rgba(255, 255, 255, 0.56);
+          background-image: -webkit-linear-gradient(top, #1ECC94, #1ECC94);
           -webkit-text-fill-color: transparent;
           -webkit-background-clip: text;
           background-size: 0 100%;
@@ -286,25 +291,26 @@ export default {
 
 .skip {
   position: absolute;
-  top: calc(38% + var(--playDetail-lrc-font-size, 16px) + 4px);
+  top: 50%;
   left: 0;
   // height: 6px;
   width: 100%;
   pointer-events: none;
   // opacity: .5;
   .line {
-    border-top: 2px dotted var(--color-primary-dark-100);
-    opacity: .15;
+    border-top: 1px dashed #fff;
+    opacity: .5;
     margin-right: 30px;
     -webkit-mask-image: linear-gradient(90deg, transparent 0%, transparent 15%, #fff 100%);
   }
   .label {
     position: absolute;
-    right: 30px;
+    right: 36px;
     top: -14px;
     line-height: 1.2;
-    font-size: 12px;
-    color: var(--color-primary-dark-100);
+    font-size: 13px;
+    color: white;
+    font-variant-numeric: tabular-nums;
     opacity: .7;
   }
   .skipBtn {
@@ -315,10 +321,12 @@ export default {
     width: 30px;
     height: 30px;
     padding: 0;
+    border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: none !important;
+    background: #1ecc94 !important;
+    color: #172323;
     pointer-events: initial;
     transition: @transition-normal;
     transition-property: opacity;
@@ -335,7 +343,7 @@ export default {
   // text-align: center;
   height: 100%;
   width: 100%;
-  font-size: var(--playDetail-lrc-font-size, 16px);
+  font-size: clamp(14px, var(--playDetail-lrc-font-size, 16px), 3.6vh);
   z-index: 10;
   color: var(--color-400);
 
@@ -355,7 +363,7 @@ export default {
 }
 
 .lyricSpace {
-  height: 70%;
+  height: 50%;
 }
 
 </style>

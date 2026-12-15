@@ -1,0 +1,185 @@
+{
+  "id": "ev_b3ba2c54f12fa7c3e2d0acc9f7b028bb720486d8c7d507d22e3e4a9e2b310022",
+  "subject": {
+    "kind": "pe",
+    "sha256": "932448beb7d75b2b3de708a3719a94472098d5192e0f809b8e3830d15023a936",
+    "name": "QQMusic.exe"
+  },
+  "operation": "core_overview_show",
+  "params": {},
+  "result": {
+    "architecture": "x86",
+    "bits": 32,
+    "counts": {
+      "basic_blocks": 1350,
+      "cross_references": 2294,
+      "exports": 0,
+      "functions": 159,
+      "functions_with_generated_names": 140,
+      "imports": 132,
+      "instructions": 7432,
+      "jump_tables": 1,
+      "strings": 979,
+      "symbols": 0
+    },
+    "discovered_by": {
+      "call": 105,
+      "code_pointer": 20,
+      "entry_point": 1,
+      "prologue": 33
+    },
+    "endianness": "little",
+    "entry_point": "0x40678e",
+    "file": "QQMusic.exe",
+    "format": "pe",
+    "image_base": "0x400000",
+    "info": {
+      "linker_version": "14.16",
+      "pdb_path": "E:\\QQMusicPC\\pdbRelease\\QQMusic.pdb",
+      "rich_header": "present (built with Microsoft tools)",
+      "subsystem": "windows-gui",
+      "timestamp": "1736162707"
+    },
+    "kind": "executable",
+    "libraries": [
+      "KERNEL32.dll",
+      "MSVCP140.dll",
+      "SHELL32.dll",
+      "SHLWAPI.dll",
+      "USER32.dll",
+      "VCRUNTIME140.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll",
+      "ole32.dll"
+    ],
+    "mitigations": {
+      "canary": false,
+      "code_signature": null,
+      "control_flow_guard": false,
+      "encrypted": null,
+      "fortify": null,
+      "high_entropy_va": false,
+      "no_seh": false,
+      "nx": true,
+      "pie": true,
+      "relro": null,
+      "stripped": true
+    },
+    "section_count": 7,
+    "segments": [
+      {
+        "end": "0x4074ef",
+        "entropy": 6.42260217666626,
+        "kind": "code",
+        "name": ".text",
+        "perms": "r-x",
+        "size": 25839,
+        "start": "0x401000"
+      },
+      {
+        "end": "0x40a52a",
+        "entropy": 4.7801127433776855,
+        "kind": "rodata",
+        "name": ".rdata",
+        "perms": "r--",
+        "size": 9514,
+        "start": "0x408000"
+      },
+      {
+        "end": "0x40b73c",
+        "entropy": 3.546025276184082,
+        "kind": "data",
+        "name": ".data",
+        "perms": "rw-",
+        "size": 1852,
+        "start": "0x40b000"
+      },
+      {
+        "end": "0x40d188",
+        "entropy": 3.9993624687194824,
+        "kind": "rodata",
+        "name": ".dtc",
+        "perms": "r--",
+        "size": 4488,
+        "start": "0x40c000"
+      },
+      {
+        "end": "0x40e00c",
+        "entropy": 0.9182958602905273,
+        "kind": "data",
+        "name": ".dtd",
+        "perms": "rw-",
+        "size": 12,
+        "start": "0x40e000"
+      },
+      {
+        "end": "0x439218",
+        "entropy": 5.710214138031006,
+        "kind": "rodata",
+        "name": ".rsrc",
+        "perms": "r--",
+        "size": 172568,
+        "start": "0x40f000"
+      },
+      {
+        "end": "0x43abf8",
+        "entropy": 6.479979991912842,
+        "kind": "other",
+        "name": ".reloc",
+        "perms": "r--",
+        "size": 3064,
+        "start": "0x43a000"
+      }
+    ],
+    "toolchain_hints": [
+      {
+        "category": "compiler",
+        "evidence": "Rich header",
+        "id": "msvc",
+        "label": "Microsoft Visual C++ toolchain",
+        "strength": "strong"
+      }
+    ],
+    "warnings": []
+  },
+  "summary": "PE (Windows) executable for x86 with 159 functions, 979 strings, 132 imports from 13 libraries.",
+  "confidence": "derived",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.7.0",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "indirect_jumps_unresolved",
+      "message": "3 indirect jumps could not be resolved; code they reach may be missing"
+    },
+    {
+      "code": "stripped_binary",
+      "message": "no local symbols: most function names are generated (sub_…)"
+    },
+    {
+      "code": "static_analysis_only",
+      "message": "functions reached only through computed pointers or at run time may be missing; absence is not proof"
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 1,
+    "total": 1
+  },
+  "locations": [
+    {
+      "kind": "address",
+      "value": "0x40678e",
+      "label": "entry point"
+    }
+  ],
+  "links": []
+}

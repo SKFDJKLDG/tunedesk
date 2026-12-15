@@ -1,4 +1,9 @@
-import { isEmpty, setPause, setPlay, setResource, setStop } from '@renderer/plugins/player'
+import { getMusicFilePath } from '@renderer/utils/music'
+import { buildSavePath } from '@renderer/store/download/utils'
+import { encodePath } from '@common/utils/common'
+import { userApi } from '@renderer/store'
+import { cancelSource, playSources } from '../sourcePool'
+import { getNativeAudio, isEmpty, onCanplay, onError, setPause, setPlay, setResource, setStop } from '@renderer/plugins/player'
 import { isPlay, playedList, playInfo, playMusicInfo, tempPlayList, musicInfo as _musicInfo } from '@renderer/store/player/state'
 import {
   getList,
@@ -17,7 +22,7 @@ import { getMusicUrl, getPicPath, getLyricInfo } from '../music/index'
 import { filterList } from './utils'
 import { requestMsg } from '@renderer/utils/message'
 import { getRandom } from '@renderer/utils/index'
-import { addListMusics, removeListMusics } from '@renderer/store/list/action'
+import { addListMusics } from '@renderer/store/list/action'
 import { loveList } from '@renderer/store/list/state'
 import { addDislikeInfo } from '@renderer/core/dislikeList'
 // import { checkMusicFileAvailable } from '@renderer/utils/music'
@@ -125,21 +130,43 @@ const getMusicPlayUrl = async(musicInfo: LX.Music.MusicInfo | LX.Download.ListIt
   })
 }
 
-export const setMusicUrl = (musicInfo: LX.Music.MusicInfo | LX.Download.ListItem, isRefresh?: boolean) => {
+let generation = 0
+const cancelPlay = () => {
+  generation++
+  cancelSource()
+}
+export const setMusicUrl = (musicInfo: LX.Music.MusicInfo | LX.Download.ListItem, isRefresh?: boolean, resumeTime = 0, target?: LX.Quality) => {
   // if (appSetting['player.autoSkipOnError']) addLoadTimeout()
   if (!diffCurrentMusicInfo(musicInfo)) return
   if (cancelDelayRetry) cancelDelayRetry()
   gettingUrlId = createGettingUrlId(musicInfo)
-  void getMusicPlayUrl(musicInfo, isRefresh).then((url) => {
-    if (!url) return
+  cancelPlay()
+  const key = generation
+  const current = () => generation === key && musicInfo === playMusicInfo.musicInfo
+  setAllStatus('正在获取播放地址')
+  const load = async() => {
+    if (!userApi.list.length) return getMusicPlayUrl(musicInfo, isRefresh)
+    const download = 'progress' in musicInfo
+    const song = download ? musicInfo.metadata.musicInfo : musicInfo
+    if (!isRefresh && (download || song.source === 'local')) {
+      const path = await getMusicFilePath(musicInfo, download ? buildSavePath(musicInfo) : '')
+      if (!current()) return null
+      if (path) return download ? path : encodePath(path)
+    }
+    await playSources(song, getNativeAudio(), setAllStatus, target)
+    if (current() && resumeTime > 0) window.app_event.setProgress(resumeTime)
+    return null
+  }
+  void load().then((url) => {
+    if (!current() || !url) return
     setResource(url)
   }).catch((err: any) => {
-    console.log(err)
+    if (!current()) return
     setAllStatus(err.message)
     window.app_event.error()
     if (appSetting['player.autoSkipOnError']) addDelayNextTimeout()
   }).finally(() => {
-    if (musicInfo === playMusicInfo.musicInfo) {
+    if (current()) {
       gettingUrlId = ''
       clearLoadTimeout()
     }
@@ -198,6 +225,7 @@ const handlePlay = () => {
 
   if (!musicInfo) return
 
+  cancelPlay()
   setStop()
   window.app_event.pause()
 
@@ -577,6 +605,91 @@ export const playPrev = async(isAutoToggle = false): Promise<void> => {
   })
 }
 
+const QUALITY_FALLBACK_ORDER: LX.Quality[] = ['flac24bit', 'flac', '320k', '128k']
+
+/**
+ * 切换音质后重新加载当前在线歌曲并在原进度续播；若高音质流不可用则自动降级确保不断播
+ */
+export const reloadCurrentMusicQuality = (resumeTime = 0, target?: LX.Quality) => {
+  const musicInfo = playMusicInfo.musicInfo
+  if (!musicInfo) return
+  if ('progress' in musicInfo || musicInfo.source === 'local') return
+  if (!isPlay.value && !gettingUrlId) return
+  cancelPlay()
+  setStop()
+  window.app_event.pause()
+  clearDelayNextTimeout()
+  clearLoadTimeout()
+  gettingUrlId = ''
+  const key = generation
+  const current = () => generation === key && playMusicInfo.musicInfo === musicInfo
+  if (userApi.list.length) {
+    setMusicUrl(musicInfo, true, resumeTime, target)
+    return
+  }
+
+  const selected = target ?? (appSetting['common.bestQuality'] ? 'flac24bit' : appSetting['player.playQuality'])
+  const startIdx = Math.max(0, QUALITY_FALLBACK_ORDER.indexOf(selected))
+  const candidates = QUALITY_FALLBACK_ORDER.slice(startIdx)
+
+  const tryCandidate = async(idx: number) => {
+    if (!current()) return
+    const q = candidates[idx]
+    if (!q) {
+      setAllStatus('当前音质暂不可用')
+      return
+    }
+    try {
+      const url = await getMusicUrl({
+        musicInfo,
+        quality: q,
+        isRefresh: true,
+        allowToggleSource: idx === candidates.length - 1,
+      })
+      if (!url || !current()) return
+
+      let settled = false
+      let offCanplay: (() => void) | null = null
+      let offError: (() => void) | null = null
+      const cleanup = () => {
+        offCanplay?.()
+        offError?.()
+        offCanplay = null
+        offError = null
+      }
+
+      offCanplay = onCanplay(() => {
+        if (settled) return
+        settled = true
+        cleanup()
+        if (current()) {
+          if (idx > 0) setAllStatus(`高音质暂不可用，已自动匹配 ${q.toUpperCase()} 续播`)
+          if (resumeTime > 0) window.app_event.setProgress(resumeTime)
+        }
+      })
+
+      offError = onError(() => {
+        if (settled) return
+        settled = true
+        cleanup()
+        if (idx + 1 < candidates.length && current()) {
+          clearDelayNextTimeout()
+          setStop()
+          void tryCandidate(idx + 1)
+        }
+      })
+
+      setResource(url)
+    } catch {
+      if (idx + 1 < candidates.length && current()) {
+        await tryCandidate(idx + 1)
+      }
+    }
+  }
+
+  void tryCandidate(0)
+}
+
 /**
  * 恢复播放
  */
@@ -601,6 +714,8 @@ export const pause = () => {
  * 停止播放
  */
 export const stop = () => {
+  cancelPlay()
+  gettingUrlId = ''
   setStop()
   setTimeout(() => {
     window.app_event.stop()
@@ -632,7 +747,10 @@ export const collectMusic = () => {
  */
 export const uncollectMusic = () => {
   if (!playMusicInfo.musicInfo) return
-  void removeListMusics({ listId: loveList.id, ids: ['progress' in playMusicInfo.musicInfo ? playMusicInfo.musicInfo.metadata.musicInfo.id : playMusicInfo.musicInfo.id] })
+  const id = 'progress' in playMusicInfo.musicInfo ? playMusicInfo.musicInfo.metadata.musicInfo.id : playMusicInfo.musicInfo.id
+  void import('@renderer/store/list/userDelete').then(({ userRemoveListMusics }) => {
+    void userRemoveListMusics({ listId: loveList.id, ids: [id] })
+  })
 }
 
 /**

@@ -1,240 +1,119 @@
-import { ref, onMounted, onBeforeUnmount, watch, nextTick } from '@common/utils/vueTools'
-import { throttle, formatPlayTime2 } from '@common/utils/common'
-import { scrollTo } from '@common/utils/renderer'
-import { play } from '@renderer/core/player/action'
+import { ref, onMounted, onBeforeUnmount, watch } from '@common/utils/vueTools'
+import { formatPlayTime2 } from '@common/utils/common'
 import { appSetting } from '@renderer/store/setting'
-// import { player as eventPlayerNames } from '@renderer/event/names'
+import { play } from '@renderer/core/player/action'
+import { center, nearest, returnDelay, seekSeconds } from '@renderer/core/lyricPosition'
 
-export default ({ isPlay, lyric, playProgress, isShowLyricProgressSetting, offset }) => {
+export default ({ isPlay, lyric, playProgress }) => {
   const dom_lyric = ref(null)
   const dom_lyric_text = ref(null)
-  const dom_skip_line = ref(null)
   const isMsDown = ref(false)
   const isStopScroll = ref(false)
-  const timeStr = ref('--/--')
+  const timeStr = ref('')
+  let lines = []
+  let delay
+  let timer
+  let drag
+  let target
+  let destination
 
-  let msDownY = 0
-  let msDownScrollY = 0
-  let timeout = null
-  let cancelScrollFn
-  let dom_lines
-  let isSetedLines = false
-  let point = {
-    x: null,
-    y: null,
+  const seconds = line => seekSeconds(line.time, lyric.offset, lyric.tempOffset, playProgress.maxPlayTime)
+  const locate = () => {
+    if (!isStopScroll.value) return
+    const el = dom_lyric.value
+    target = nearest(lines, el.scrollTop + el.clientHeight / 2)
+    if (target) timeStr.value = formatPlayTime2(Math.round(seconds(target)))
   }
-  let time = -1
-  let dom_pre_line = null
-  let isSkipMouseEnter = false
-
-  const handleSkipPlay = () => {
-    if (time == -1) return
-    handleSkipMouseLeave()
+  const handleScrollLrc = () => {
+    if (isStopScroll.value || !lines.length || !dom_lyric.value) return
+    const el = dom_lyric.value
+    el.scrollTo({ top: center(lines[lyric.line] ?? lines[0]) - el.clientHeight / 2, behavior: 'smooth' })
+  }
+  const resume = () => {
+    clearTimeout(timer)
+    destination = null
     isStopScroll.value = false
-    window.app_event.setProgress(time)
+    handleScrollLrc()
+  }
+  const browse = () => {
+    clearTimeout(timer)
+    isStopScroll.value = !!lines.length
+    locate()
+    if (!drag) timer = setTimeout(resume, returnDelay)
+  }
+  const seek = line => {
+    if (!line) return
+    window.app_event.setProgress(seconds(line))
     if (!isPlay.value) play()
+    resume()
   }
-  const handleSkipMouseEnter = () => {
-    isSkipMouseEnter = true
-    clearLyricScrollTimeout()
+  const handleWheel = event => {
+    const el = dom_lyric.value
+    const delta = event.deltaY * [1, 24, el.clientHeight][event.deltaMode]
+    destination = Math.max(0, Math.min(el.scrollHeight - el.clientHeight, (destination ?? el.scrollTop) + delta))
+    el.scrollTo({ top: destination, behavior: Math.abs(delta) < 40 ? 'instant' : 'smooth' })
+    browse()
   }
-  const handleSkipMouseLeave = () => {
-    isSkipMouseEnter = false
-    startLyricScrollTimeout()
+  const down = e => {
+    if (e.button !== 0) return
+    clearTimeout(timer)
+    destination = null
+    drag = { y: e.clientY, top: dom_lyric.value.scrollTop, line: e.target.closest('.line-content') }
+    dom_lyric.value.setPointerCapture(e.pointerId)
   }
-
-  const throttleSetTime = throttle(() => {
-    if (!dom_skip_line.value) return
-    const rect = dom_skip_line.value.getBoundingClientRect()
-    point.x = rect.x
-    point.y = rect.y
-    let dom = document.elementFromPoint(point.x, point.y)
-    if (dom_pre_line === dom) return
-    if (dom.tagName == 'SPAN') {
-      dom = dom.parentNode.parentNode
-    } else if (dom.classList.contains('line')) {
-      dom = dom.parentNode
-    }
-    if (dom.time == null) {
-      if (lyric.lines.length) {
-        time = dom.classList.contains('pre') ? 0 : lyric.lines[lyric.lines.length - 1].time ?? 0
-        time = Math.max(time - lyric.offset - lyric.tempOffset, 0)
-        time /= 1000
-        if (time > playProgress.maxPlayTime) time = playProgress.maxPlayTime
-        timeStr.value = formatPlayTime2(time)
-      } else {
-        time = -1
-        timeStr.value = '--:--'
-      }
-    } else {
-      time = dom.time
-      time = Math.max(time - lyric.offset - lyric.tempOffset, 0)
-      time /= 1000
-      if (time > playProgress.maxPlayTime) time = playProgress.maxPlayTime
-      timeStr.value = formatPlayTime2(time)
-    }
-    dom_pre_line = dom
-  })
-  const setTime = () => {
-    if (isShowLyricProgressSetting.value) throttleSetTime()
-  }
-
-  const handleScrollLrc = (duration = 300) => {
-    if (!dom_lines?.length || !dom_lyric.value) return
-    if (isSkipMouseEnter) return
-    if (isStopScroll.value) return
-    let dom_p = dom_lines[lyric.line]
-    cancelScrollFn = scrollTo(dom_lyric.value, dom_p ? (dom_p.offsetTop - dom_lyric.value.clientHeight * 0.38) : 0, duration)
-  }
-  const clearLyricScrollTimeout = () => {
-    if (!timeout) return
-    clearTimeout(timeout)
-    timeout = null
-  }
-  const startLyricScrollTimeout = () => {
-    clearLyricScrollTimeout()
-    if (isSkipMouseEnter) return
-    timeout = setTimeout(() => {
-      timeout = null
-      isStopScroll.value = false
-      if (!isPlay.value) return
-      handleScrollLrc()
-    }, 3000)
-  }
-  const handleLyricDown = (y) => {
-    // console.log(event)
-    if (delayScrollTimeout) {
-      clearTimeout(delayScrollTimeout)
-      delayScrollTimeout = null
-    }
+  const move = e => {
+    if (!drag) return
+    const delta = drag.y - e.clientY
+    if (!isMsDown.value && Math.abs(delta) < 4) return
     isMsDown.value = true
-    msDownY = y
-    msDownScrollY = dom_lyric.value.scrollTop
+    dom_lyric.value.scrollTop = drag.top + delta
+    browse()
   }
-  const handleLyricMouseDown = event => {
-    handleLyricDown(event.clientY)
-  }
-  const handleLyricTouchStart = event => {
-    if (event.changedTouches.length) {
-      const touch = event.changedTouches[0]
-      handleLyricDown(touch.clientY)
-    }
-  }
-  const handleMouseMsUp = event => {
+  const up = e => {
+    if (!drag) return
+    const line = drag.line
+    drag = null
+    if (!isMsDown.value && line && e.type === 'pointerup') seek(line)
+    else if (isStopScroll.value) browse()
     isMsDown.value = false
   }
-  const handleMove = (y) => {
-    if (isMsDown.value) {
-      isStopScroll.value ||= true
-      if (cancelScrollFn) {
-        cancelScrollFn()
-        cancelScrollFn = null
-      }
-      dom_lyric.value.scrollTop = msDownScrollY + msDownY - y
-      startLyricScrollTimeout()
-      setTime()
-    }
+  const render = () => {
+    lines = lyric.lines.map(line => line.dom_line)
+    dom_lyric_text.value.replaceChildren(...lines)
+    resume()
   }
-  const handleMouseMsMove = event => {
-    handleMove(event.clientY)
-  }
-  const handleTouchMove = (e) => {
-    if (e.changedTouches.length) {
-      const touch = e.changedTouches[0]
-      handleMove(touch.clientY)
-    }
-  }
-
-  const handleWheel = (event) => {
-    console.log(event.deltaY)
-    isStopScroll.value ||= true
-    if (cancelScrollFn) {
-      cancelScrollFn()
-      cancelScrollFn = null
-    }
-    dom_lyric.value.scrollTop = dom_lyric.value.scrollTop + event.deltaY
-    startLyricScrollTimeout()
-    setTime()
-  }
-
-  const setLyric = (lines) => {
-    const dom_line_content = document.createDocumentFragment()
-    for (const line of lines) {
-      dom_line_content.appendChild(line.dom_line)
-    }
-    dom_lyric_text.value.textContent = ''
-    dom_lyric_text.value.appendChild(dom_line_content)
-    nextTick(() => {
-      dom_lines = dom_lyric.value.querySelectorAll('.line-content')
-      handleScrollLrc()
-    })
-  }
-
-  const initLrc = (lines, oLines) => {
-    isSetedLines = true
-    if (oLines) {
-      if (lines.length) {
-        setLyric(lines)
-      } else {
-        cancelScrollFn = scrollTo(dom_lyric.value, 0, 300, () => {
-          if (lyric.lines !== lines) return
-          setLyric(lines)
-        }, 50)
-      }
-    } else {
-      setLyric(lines)
-    }
-  }
-
-  let delayScrollTimeout
-  const scrollLine = (line, oldLine) => {
-    if (line < 0) return
-    if (line == 0 && isSetedLines) return isSetedLines = false
-    isSetedLines &&= false
-    if (oldLine == null || line - oldLine != 1) return handleScrollLrc()
-
-    if (appSetting['playDetail.isDelayScroll']) {
-      delayScrollTimeout = setTimeout(() => {
-        delayScrollTimeout = null
-        handleScrollLrc(600)
-      }, 600)
-    } else {
-      handleScrollLrc()
-    }
-  }
-
-  watch(() => lyric.lines, initLrc)
-  watch(() => lyric.line, scrollLine)
-
+  const resize = new window.ResizeObserver(() => {
+    if (isStopScroll.value) locate()
+    else handleScrollLrc()
+  })
+  watch(() => lyric.lines, render)
+  watch(() => lyric.line, (line, previous) => {
+    clearTimeout(delay)
+    if (line === previous + 1 && appSetting['playDetail.isDelayScroll']) delay = setTimeout(handleScrollLrc, 450)
+    else handleScrollLrc()
+  })
   onMounted(() => {
-    document.addEventListener('mousemove', handleMouseMsMove)
-    document.addEventListener('mouseup', handleMouseMsUp)
-    document.addEventListener('touchmove', handleTouchMove)
-    document.addEventListener('touchend', handleMouseMsUp)
-
-    initLrc(lyric.lines, null)
+    render()
+    resize.observe(dom_lyric.value)
+    resize.observe(dom_lyric_text.value)
   })
-
   onBeforeUnmount(() => {
-    document.removeEventListener('mousemove', handleMouseMsMove)
-    document.removeEventListener('mouseup', handleMouseMsUp)
-    document.removeEventListener('touchmove', handleTouchMove)
-    document.removeEventListener('touchend', handleMouseMsUp)
+    resize.disconnect()
+    clearTimeout(delay)
+    clearTimeout(timer)
   })
-
   return {
     dom_lyric,
     dom_lyric_text,
-    dom_skip_line,
     isStopScroll,
     isMsDown,
     timeStr,
-    handleLyricMouseDown,
-    handleLyricTouchStart,
+    down,
+    move,
+    up,
+    locate,
     handleWheel,
-    handleSkipPlay,
-    handleSkipMouseEnter,
-    handleSkipMouseLeave,
+    handleSkipPlay: () => seek(target),
     handleScrollLrc,
   }
 }

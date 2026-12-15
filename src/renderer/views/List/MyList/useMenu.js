@@ -14,6 +14,7 @@ export default ({
   handleImportList,
   handleExportList,
   handleUpdateSourceList,
+  handleClear,
   handleRemove,
 }) => {
   const menuControl = reactive({
@@ -25,6 +26,7 @@ export default ({
     import: true,
     export: true,
     sync: false,
+    clear: true,
     remove: true,
   })
   const t = useI18n()
@@ -72,6 +74,11 @@ export default ({
         name: t('lists__export'),
         action: 'export',
         disabled: !menuControl.export,
+      },
+      {
+        name: '清空歌单',
+        action: 'clear',
+        disabled: !menuControl.clear,
       },
       {
         name: t('lists__remove'),
@@ -175,6 +182,9 @@ export default ({
         break
       case 'sync':
         handleUpdateSourceList(listInfo)
+        break
+      case 'clear':
+        handleClear?.(listInfo)
         break
       case 'remove':
         handleRemove(listInfo)

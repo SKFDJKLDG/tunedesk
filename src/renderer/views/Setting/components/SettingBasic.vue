@@ -11,47 +11,52 @@ dd
     .gap-top
       base-checkbox(id="setting_to_tray" :model-value="appSetting['tray.enable']" :label="$t('setting__basic_to_tray')" @update:model-value="updateSetting({'tray.enable': $event})")
     .p.gap-top
-      base-btn.btn(min @click="isShowPlayTimeoutModal = true") {{ $t('setting__play_timeout')}} {{ timeLabel ? ` (${timeLabel})` : '' }}
+      base-btn.btn(min data-testid="qq-open-play-timeout-btn" @click="isShowPlayTimeoutModal = true") {{ $t('setting__play_timeout')}} {{ timeLabel ? ` (${timeLabel})` : '' }}
 
 dd
-  h3#basic_theme {{ $t('setting__basic_theme') }}
-  div
-    ul(:class="$style.theme")
-      li(v-for="theme in themeList" :key="theme.id" :aria-label="theme.name" :style="theme.styles" :class="[$style.themeItem, {[$style.active]: themeId == theme.id}]" @click="toggleTheme(theme)" @contextmenu="handleEditTheme(theme)")
-        div(:class="$style.bg")
-        span(:class="$style.label") {{ theme.name }}
-      li(v-if="showAllTheme || themeId == 'auto'" :aria-label="$t('theme_auto_tip')" :style="autoTheme" :class="[$style.themeItem, $style.auto, {[$style.active]: themeId == 'auto'}]" @click="handleSetThemeAuto" @contextmenu="isShowThemeSelectorModal = true")
-        div(:class="$style.bg")
-          div(:class="$style.bgContent")
-            div(:class="$style.light")
-            div(:class="$style.dark")
-        span(:class="$style.label") {{ $t('theme_auto') }}
-      li(v-if="showAllTheme" :aria-label="$t('theme_add')" :class="[$style.themeItem, $style.add]" @click="handleEditTheme()")
-        div(:class="$style.bg")
-          div(:class="$style.bgContent")
-            svg-icon(:class="$style.icon" name="plus")
-        span(:class="$style.label") {{ $t('theme_add') }}
-      li(v-if="!showAllTheme" :aria-label="$t('theme_more_btn_show')" :class="[$style.themeItem, $style.moreThme]" @click="showAllTheme = true")
-        span(:class="$style.label") {{ $t('theme_more_btn_show') }}
-        svg-icon(name="angle-right-solid" :class="$style.activeIcon")
+  h3#basic_theme 外观主题
+  div(:class="$style.qqThemeGrid")
+    button(
+      type="button"
+      :class="[$style.qqThemeCard, { [$style.qqThemeCardActive]: qqThemeMode === 'light' }]"
+      data-testid="qq-basic-theme-light"
+      @click="setQqTheme('light')"
+    )
+      div(:class="[$style.qqThemePreview, $style.previewLight]")
+        span(:class="$style.previewSide")
+        span(:class="$style.previewMain")
+          i(:class="$style.previewAccent")
+      div(:class="$style.qqThemeMeta")
+        span(:class="$style.qqThemeName") 浅色白底
+        span(:class="$style.qqThemeDesc") 默认推荐 · 极简通透
+    button(
+      type="button"
+      :class="[$style.qqThemeCard, { [$style.qqThemeCardActive]: qqThemeMode === 'dark' }]"
+      data-testid="qq-basic-theme-dark"
+      @click="setQqTheme('dark')"
+    )
+      div(:class="[$style.qqThemePreview, $style.previewDark]")
+        span(:class="$style.previewSide")
+        span(:class="$style.previewMain")
+          i(:class="$style.previewAccent")
+      div(:class="$style.qqThemeMeta")
+        span(:class="$style.qqThemeName") 暗黑模式
+        span(:class="$style.qqThemeDesc") 深夜护眼 · 低噪纯黑
 
 dd
   h3#basic_source {{ $t('setting__basic_source') }}
   div
-    .gap-top(v-for="item in apiSources" :key="item.id")
-      base-checkbox(
-        :id="`setting_api_source_${item.id}`" name="setting_api_source"
-        need :model-value="appSetting['common.apiSource']" :disabled="item.disabled" :value="item.id" :aria-label="item.label" @update:model-value="updateSetting({'common.apiSource': $event})")
-        span(:class="$style.sourceLabel")
-          | {{ item.name }}
-          span(v-if="item.desc" :class="$style.desc") {{ item.desc }}
-          span(v-if="item.statusLabel" :class="$style.status") {{ item.statusLabel }}
+    .p(v-if="activeApi" data-testid="native-source-status") {{ activeApi.name }} · {{ activeApi.syncRepo ? '按需加载' : userApi.status ? '已初始化' : userApi.message === 'initing' ? '初始化中' : '初始化失败' }}
+      span.gap-left(v-for="(qualities, source) in qualityList" :key="source") {{ source }}: {{ qualities.join('/') }}
+    SourceSync
+    SourcePriority
     .p.gap-top
-      base-btn.btn(min @click="isShowUserApiModal = true") {{ $t('setting__basic_source_user_api_btn') }}
+      base-btn.btn(min data-testid="qq-open-userapi-btn" @click="isShowUserApiModal = true") {{ $t('setting__basic_source_user_api_btn') }}
 
 dd
   h3#basic_window_size {{ $t('setting__basic_window_size') }}
   div
+    base-btn.btn(min :disabled="isFullscreen" @click="resetSize") 重置为所选尺寸
     base-checkbox.gap-left(
       v-for="item in windowSizeList" :id="`setting_window_size_${item.id}`" :key="item.id"
       name="setting_window_size" need :model-value="appSetting['common.windowSizeId']" :disabled="isFullscreen" :value="item.id" :label="$t('setting__basic_window_size_' + item.name)"
@@ -113,10 +118,11 @@ user-api-modal(v-model="isShowUserApiModal")
 
 <script>
 import { computed, ref, watch, reactive, shallowReactive } from '@common/utils/vueTools'
-import { windowSizeList, userApi, isFullscreen, themeId } from '@renderer/store'
+import { userApi, qualityList, windowSizeList, isFullscreen, themeId } from '@renderer/store'
 import { langList, useI18n } from '@root/lang'
-import { getSystemFonts } from '@renderer/utils/ipc'
-import apiSourceInfo from '@renderer/utils/musicSdk/api-source-info'
+import { getSystemFonts, setWindowSize } from '@renderer/utils/ipc'
+import SourceSync from './SourceSync.vue'
+import SourcePriority from './SourcePriority.vue'
 import { useTimeout } from '@renderer/core/player/timeoutStop'
 import { dialog } from '@renderer/plugins/Dialog'
 
@@ -126,10 +132,13 @@ import PlayTimeoutModal from './PlayTimeoutModal.vue'
 import UserApiModal from './UserApiModal.vue'
 import { appSetting, updateSetting } from '@renderer/store/setting'
 import { getThemes, applyTheme, findTheme, buildBgUrl } from '@renderer/store/utils'
+import { qqThemeMode, setQqTheme } from '@renderer/store/qqTheme'
 
 export default {
   name: 'SettingBasic',
   components: {
+    SourceSync,
+    SourcePriority,
     ThemeSelectorModal,
     ThemeEditModal,
     PlayTimeoutModal,
@@ -250,35 +259,6 @@ export default {
     const { timeLabel } = useTimeout()
 
     const isShowUserApiModal = ref(false)
-    const getApiStatus = () => {
-      let status
-      if (userApi.status) status = t('setting__basic_source_status_success')
-      else if (userApi.message == 'initing') status = t('setting__basic_source_status_initing')
-      else status = `${t('setting__basic_source_status_failed')}`
-
-      return status
-    }
-    const apiSources = computed(() => {
-      return [
-        ...apiSourceInfo.map(api => ({
-          id: api.id,
-          name: api.name,
-          label: api.name,
-          disabled: api.disabled,
-        })),
-        ...userApi.list.map(api => ({
-          id: api.id,
-          name: api.name,
-          label: `${api.name}${api.id == appSetting['common.apiSource'] ? `[${getApiStatus()}]` : ''}`,
-          desc: [/^\d/.test(api.version) ? `v${api.version}` : api.version].filter(Boolean).join(', '),
-          statusLabel: api.id == appSetting['common.apiSource'] ? `[${getApiStatus()}]` : '',
-          status: api.status,
-          message: api.message,
-          disabled: false,
-        })),
-      ]
-    })
-
     const sourceNameTypes = computed(() => {
       return [
         { id: 'real', label: t('setting__basic_sourcename_real') },
@@ -342,9 +322,15 @@ export default {
       handleSetThemeAuto,
       isShowPlayTimeoutModal,
       timeLabel,
-      apiSources,
       isShowUserApiModal,
+      activeApi: computed(() => userApi.list.find(api => api.id === appSetting['common.apiSource'])),
+      userApi,
+      qualityList,
       windowSizeList,
+      resetSize() {
+        const preset = windowSizeList[appSetting['common.windowSizeId']]
+        setWindowSize(preset.width, preset.height)
+      },
       langList,
       sourceNameTypes,
       controlBtnPositionList,
@@ -356,6 +342,8 @@ export default {
       editThemeId,
       handleEditTheme,
       fontSizeList,
+      qqThemeMode,
+      setQqTheme,
     }
   },
 }
@@ -363,6 +351,104 @@ export default {
 
 <style lang="less" module>
 @import '@renderer/assets/styles/layout.less';
+
+.qqThemeGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.qqThemeCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  min-width: 210px;
+  border-radius: 10px;
+  border: 1.5px solid var(--qq-border);
+  background-color: var(--qq-main-bg);
+  color: var(--qq-text-primary);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+
+  &:hover {
+    border-color: var(--qq-border-strong);
+  }
+}
+
+.qqThemeCardActive {
+  border-color: var(--qq-accent) !important;
+  background-color: var(--qq-accent-soft);
+}
+
+.qqThemePreview {
+  width: 52px;
+  height: 36px;
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  flex: none;
+  border: 1px solid rgba(128, 128, 128, 0.25);
+}
+
+.previewSide {
+  width: 16px;
+  height: 100%;
+  display: block;
+}
+
+.previewMain {
+  flex: auto;
+  height: 100%;
+  position: relative;
+  display: block;
+}
+
+.previewAccent {
+  position: absolute;
+  bottom: 5px;
+  left: 6px;
+  width: 14px;
+  height: 4px;
+  border-radius: 2px;
+  background-color: #1ECC94;
+}
+
+.previewLight {
+  .previewSide {
+    background-color: #F2F2F2;
+  }
+  .previewMain {
+    background-color: #FFFFFF;
+  }
+}
+
+.previewDark {
+  .previewSide {
+    background-color: #171717;
+  }
+  .previewMain {
+    background-color: #1E1E1E;
+  }
+}
+
+.qqThemeMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.qqThemeName {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--qq-text-primary);
+}
+
+.qqThemeDesc {
+  font-size: 11.5px;
+  color: var(--qq-text-muted);
+}
 
 .theme {
   display: flex;
@@ -537,18 +623,27 @@ export default {
 
 .sourceLabel {
   flex: auto;
-  margin-left: 5px;
+  margin-left: 8px;
   line-height: 1.5;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
 
   .desc {
-    color: var(--color-500);
+    color: var(--qq-text-muted);
     font-size: 12px;
-    margin-left: 5px;
   }
 
   .status {
-    margin-left: 5px;
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 8px;
+    border-radius: 10px;
+    font-size: 11.5px;
+    background-color: var(--qq-accent-soft);
+    color: var(--qq-accent-text);
   }
 }
 

@@ -1,10 +1,11 @@
 /* eslint-env node */
-const { base, typescript } = require('../../.eslintrc.base.cjs')
+const { base, vue, typescript } = require('../../.eslintrc.base.cjs')
 
 module.exports = {
   root: true,
   ...base,
   overrides: [
+    vue,
     {
       ...typescript,
       parserOptions: {

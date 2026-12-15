@@ -2,6 +2,7 @@ import { onProvideMainWindowChannel } from '@lyric/utils/ipc'
 import { onBeforeUnmount } from '@common/utils/vueTools'
 import { setMusicInfo, setIsPlay } from '../store/action'
 import { pause, play, setLyric, setLyricOffset, setPlaybackRate, stop } from './lyric'
+import { translationStatus } from '@common/lyricLanguage'
 import { lyrics } from '@lyric/store/lyric'
 
 let mainWindowPort: Electron.IpcRendererEvent['ports'][0] | null = null
@@ -22,6 +23,7 @@ const handleDesktopLyricMessage = (event: LX.DesktopLyric.LyricActions) => {
         album: event.data.album,
       })
       lyrics.lyric = event.data.lrc ?? ''
+      translationStatus.value = event.data.translationStatus
       lyrics.tlyric = event.data.tlrc
       lyrics.rlyric = event.data.rlrc
       lyrics.lxlyric = event.data.lxlrc
@@ -34,6 +36,7 @@ const handleDesktopLyricMessage = (event: LX.DesktopLyric.LyricActions) => {
       break
     case 'set_lyric':
       lyrics.lyric = event.data.lrc ?? ''
+      translationStatus.value = event.data.translationStatus
       lyrics.tlyric = event.data.tlrc
       lyrics.rlyric = event.data.rlrc
       lyrics.lxlyric = event.data.lxlrc

@@ -105,31 +105,37 @@ export default {
 
 .btns {
   line-height: 1.2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 
   button {
     background-color: transparent;
     border: none;
-    border-radius: @form-radius;
-    margin-right: 5px;
+    border-radius: 6px;
     cursor: pointer;
-    padding: 4px 7px;
-    color: var(--color-button-font);
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    color: var(--qq-text-secondary);
     outline: none;
-    transition: background-color 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s ease, color 0.15s ease;
     line-height: 0;
-    &:last-child {
-      margin-right: 0;
-    }
 
     svg {
-      height: 16px;
+      height: 14px;
+      width: 14px;
     }
 
     &:hover {
-      background-color: var(--color-button-background-hover);
+      background-color: var(--qq-btn-bg);
+      color: var(--qq-text-primary);
     }
     &:active {
-      background-color: var(--color-button-background-active);
+      background-color: var(--qq-btn-hover-bg);
     }
   }
 }

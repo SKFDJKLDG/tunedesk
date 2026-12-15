@@ -1,6 +1,6 @@
 <template>
   <material-modal :show="show" :bg-close="bgClose" :teleport="teleport" max-width="70%" min-width="200px" @close="handleClose">
-    <main :class="$style.main">
+    <main :class="$style.main" data-testid="qq-list-add-modal">
       <h2>{{ $t('list_add__' + (isMove ? 'title_first_move' : 'title_first_add')) }}&nbsp;<span :class="$style.name">{{ currentMusicInfo.name }}</span>&nbsp;{{ $t('list_add__title_last') }}</h2>
       <div class="scroll" :class="$style.btnContent">
         <base-btn v-for="(item, index) in lists" :key="item.id" :class="$style.btn" :aria-label="$t('list_add__btn_title', { name: item.name })" :disabled="item.isExist" @click="handleClick(index)">{{ item.name }}</base-btn>
@@ -187,64 +187,66 @@ export default {
 @import '@renderer/assets/styles/layout.less';
 
 .main {
-  // padding: 15px 0;
-  // max-width: 70%;
-  // min-width: 200px;
   display: flex;
   flex-flow: column nowrap;
   justify-content: center;
   min-height: 0;
-  // max-height: 100%;
-  // overflow: hidden;
+  min-width: 420px;
+  padding: 20px 22px 18px;
+  gap: 14px;
+
   h2 {
-    font-size: 13px;
-    color: var(--color-font);
-    line-height: 1.3;
-    text-align: center;
-    padding: 15px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--qq-text-primary);
+    line-height: 1.4;
+    padding-right: 24px;
   }
 }
 
 .name {
-  color: var(--color-primary);
+  color: var(--qq-accent-text);
 }
 
 .btnContent {
   flex: auto;
   max-height: 100%;
-  padding-right: 15px;
-  display: flex;
-  flex-flow: row wrap;
-  justify-content: space-evenly;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(120px, 1fr));
+  gap: 10px;
+  padding: 2px 2px 4px;
 }
 
-@item-width: (100% / 3);
 .btn {
   position: relative;
   box-sizing: border-box;
-  margin-left: 15px;
-  margin-bottom: 15px;
-  height: 36px;
-  line-height: 36px;
-  padding: 0 10px !important;
-  width: calc(@item-width - 15px);
-  min-width: 160px;
+  height: 38px;
+  line-height: 38px;
+  padding: 0 12px !important;
+  border-radius: 10px !important;
+  width: 100%;
   .mixin-ellipsis-1();
 }
 
 .newList {
-  border: 1px dashed var(--color-primary-font-hover);
-  // background-color: var(--color-main-background);
-  color: var(--color-primary-font-hover);
-  opacity: .7;
+  border: 1px dashed var(--qq-border-dashed) !important;
+  background-color: transparent !important;
+  color: var(--qq-text-secondary) !important;
+
+  &:hover {
+    border-color: var(--qq-accent) !important;
+    color: var(--qq-accent-text) !important;
+    background-color: var(--qq-accent-soft) !important;
+  }
 
   svg {
-    height: 18px;
-    margin-top: 9px;
+    height: 16px;
+    margin-top: 10px;
   }
 
   &.editing {
-    opacity: 1;
+    border-color: var(--qq-accent) !important;
+    background-color: var(--qq-surface-card) !important;
 
     svg {
       display: none;
@@ -259,35 +261,17 @@ export default {
   left: 0;
   top: 0;
   width: 100%;
-  height: 34px;
-  line-height: 34px;
+  height: 36px;
+  line-height: 36px;
   background: none !important;
-  font-size: 14px;
+  font-size: 13px;
   text-align: center;
   font-family: inherit;
   box-sizing: border-box;
   padding: 0 10px;
-  border-radius: 0;
+  border-radius: 10px;
+  color: var(--qq-text-primary);
   display: none;
-}
-
-@item-width2: (100% / 4);
-@media (min-width: 1920px){
-  .btn {
-    width: calc(@item-width2 - 15px);
-  }
-}
-@item-width3: (100% / 5);
-@media (min-width: 2560px){
-  .btn {
-    width: calc(@item-width3 - 15px);
-  }
-}
-@item-width4: (100% / 6);
-@media (min-width: 3840px){
-  .btn {
-    width: calc(@item-width4 - 15px);
-  }
 }
 
 </style>

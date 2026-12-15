@@ -1,6 +1,6 @@
 <template lang="pug">
 material-modal(:show="modelValue" teleport="#view" @close="handleCloseModal" @after-enter="$refs.dom_input.focus()")
-  main(:class="$style.main")
+  main(:class="$style.main" data-testid="qq-play-timeout-modal")
     h2 {{ $t('play_timeout') }}
     div(:class="$style.content")
       div(:class="[$style.row, $style.inputGroup]")
@@ -85,28 +85,34 @@ export default {
 @import '@renderer/assets/styles/layout.less';
 
 .main {
-  padding: 15px;
-  max-width: 530px;
-  min-width: 280px;
+  padding: 20px 24px 20px;
+  max-width: 440px;
+  min-width: 340px;
   display: flex;
   flex-flow: column nowrap;
   justify-content: center;
   min-height: 0;
-  // max-height: 100%;
-  // overflow: hidden;
+  color: var(--qq-text-primary);
+
   h2 {
     font-size: 16px;
-    color: var(--color-font);
+    font-weight: 700;
+    color: var(--qq-text-primary);
     line-height: 1.3;
-    text-align: center;
+    text-align: left;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--qq-border);
   }
 }
 .content {
-  padding-top: 15px;
-  font-size: 14px;
+  padding-top: 14px;
+  font-size: 13.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 .row {
-  padding-top: 5px;
+  padding-top: 2px;
 }
 .inputGroup {
   display: flex;
@@ -118,29 +124,30 @@ export default {
 .inputLabel {
   flex: none;
   margin-left: 10px;
+  color: var(--qq-text-secondary);
 }
 .tip {
   visibility: hidden;
+  font-size: 12px;
+  color: var(--qq-accent-text);
 
   &.show {
     visibility: visible;
   }
 }
 .footer {
-  margin-top: 20px;
+  margin-top: 16px;
   display: flex;
   flex-flow: row nowrap;
+  gap: 10px;
 }
 .footerBtn {
-  flex: auto;
+  flex: 1;
   height: 36px;
   line-height: 36px;
-  padding: 0 10px !important;
-  width: 150px;
+  padding: 0 12px !important;
+  border-radius: 18px !important;
   .mixin-ellipsis-1();
-  + .footerBtn {
-    margin-left: 15px;
-  }
 }
 .ruleLink {
   .mixin-ellipsis-1();

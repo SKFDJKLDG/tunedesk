@@ -1,11 +1,16 @@
 <template>
   <material-modal :show="show" :bg-close="bgClose" :teleport="teleport" @close="handleClose">
-    <main :class="$style.main">
-      <h2>{{ $t('download__multiple_tip', { len: list.length }) }}<br>{{ $t('download__multiple_tip2') }}</h2>
-      <base-btn :class="$style.btn" @click="handleClick('128k')">{{ $t('download__normal') }} - 128K</base-btn>
-      <base-btn :class="$style.btn" @click="handleClick('320k')">{{ $t('download__high_quality') }} - 320K</base-btn>
-      <base-btn :class="$style.btn" @click="handleClick('flac')">{{ $t('download__lossless') }} - FLAC</base-btn>
-      <base-btn :class="$style.btn" @click="handleClick('flac24bit')">{{ $t('download__lossless') }} - FLAC Hires</base-btn>
+    <main :class="$style.main" data-testid="qq-download-multi-modal">
+      <div :class="$style.header">
+        <h2>{{ $t('download__multiple_tip', { len: list.length }) }}</h2>
+        <p :class="$style.sub">{{ $t('download__multiple_tip2') }}</p>
+      </div>
+      <div :class="$style.btnList">
+        <base-btn :class="$style.btn" @click="handleClick('128k')">{{ $t('download__normal') }} · 128K</base-btn>
+        <base-btn :class="$style.btn" @click="handleClick('flac24bit')">最高可用音质 · 同档优选最快</base-btn>
+        <base-btn :class="$style.btn" @click="handleClick('320k')">{{ $t('download__high_quality') }} · 320K</base-btn>
+        <base-btn :class="$style.btn" @click="handleClick('flac')">{{ $t('download__lossless') }} · FLAC</base-btn>
+      </div>
     </main>
   </material-modal>
 </template>
@@ -57,27 +62,47 @@ export default {
 @import '@renderer/assets/styles/layout.less';
 
 .main {
-  padding: 15px;
-  max-width: 400px;
-  min-width: 200px;
+  padding: 22px 24px 20px;
+  max-width: 420px;
+  min-width: 320px;
   display: flex;
   flex-flow: column nowrap;
   justify-content: center;
+  gap: 16px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-right: 20px;
+
   h2 {
-    font-size: 13px;
-    color: var(--color-font);
-    line-height: 1.3;
-    text-align: center;
-    margin-bottom: 15px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--qq-text-primary);
+    line-height: 1.35;
   }
 }
 
+.sub {
+  font-size: 12px;
+  color: var(--qq-text-muted);
+  line-height: 1.4;
+}
+
+.btnList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .btn {
-  display: block;
-  margin-bottom: 15px;
-  &:last-child {
-    margin-bottom: 0;
-  }
+  width: 100%;
+  height: 38px;
+  border-radius: 10px !important;
+  font-size: 13px;
+  font-weight: 500;
 }
 
 </style>

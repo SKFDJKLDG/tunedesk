@@ -69,7 +69,7 @@ const handleUpdateSpeed = (value) => {
     top: 0;
     height: 1px;
     width: 100%;
-    border-top: 1px dashed var(--color-primary-light-100-alpha-700);
+    border-top: 1px solid var(--qq-border);
   }
 }
 .header {
@@ -93,17 +93,19 @@ const handleUpdateSpeed = (value) => {
 }
 .label {
   flex: none;
-  // width: 50px;
   font-size: 12px;
+  color: var(--qq-text-secondary);
 }
 .value {
   flex: none;
   width: 40px;
   font-size: 12px;
+  color: var(--qq-text-muted);
+  font-variant-numeric: tabular-nums;
   text-align: center;
 
   &.active {
-    color: var(--color-primary-font);
+    color: var(--qq-accent-text);
   }
 }
 

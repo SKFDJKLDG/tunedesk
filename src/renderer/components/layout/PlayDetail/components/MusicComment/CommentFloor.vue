@@ -62,27 +62,29 @@ export default {
 // }
 
 .listItem {
-  border-bottom: 1px dashed var(--color-primary-alpha-700);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
 }
 
 .content {
   padding: 12px 0;
   font-size: 13px;
-  color: var(--color-font);
+  color: rgba(255, 255, 255, 0.88);
   display: flex;
 }
 .left {
   flex: none;
 }
 .avatar {
-  width: 40px;
-  border-radius: 4px;
-  box-shadow: 0 0 2px rgba(0, 0, 0, .15);
+  width: 36px;
+  height: 36px;
+  object-fit: cover;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
 }
 .right {
   flex: auto;
   min-width: 0;
-  margin-left: 10px;
+  margin-left: 12px;
 }
 
 .info {
@@ -90,9 +92,9 @@ export default {
   flex-flow: row nowrap;
   gap: 15px;
   width: 100%;
-  height: 40px;
+  min-height: 36px;
   line-height: 1.3;
-  color: var(--color-450);
+  color: rgba(255, 255, 255, 0.52);
 }
 .baseInfo {
   height: 100%;
@@ -100,7 +102,8 @@ export default {
   display: flex;
   min-width: 0;
   flex-flow: column nowrap;
-  justify-content: space-evenly;
+  justify-content: center;
+  gap: 2px;
 }
 .metaInfo {
   display: flex;
@@ -113,30 +116,34 @@ export default {
   flex: 0 1 auto;
   min-width: 0;
   .mixin-ellipsis-1();
-  color: var(--color-650);
+  color: rgba(255, 255, 255, 0.92);
+  font-weight: 500;
 }
 .label {
   flex: none;
-  font-size: 12px;
-  // margin-left: 5px;
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.48);
 }
 .likes {
   flex: none;
-  font-size: 11px;
+  font-size: 11.5px;
   text-align: right;
-  padding-top: 3px;
+  padding-top: 2px;
   align-self: flex-start;
+  color: rgba(255, 255, 255, 0.62);
 }
 .likesIcon {
   width: 12px;
   height: 12px;
-  margin-right: 3px;
-  color: var(--color-primary-alpha-500);
+  margin-right: 4px;
+  color: var(--qq-accent);
 }
 .comment_text {
   text-align: justify;
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: 13.5px;
+  line-height: 1.55;
+  margin-top: 6px;
+  color: rgba(255, 255, 255, 0.86);
   word-break: break-all;
   overflow-wrap: break-word;
   white-space: pre-wrap;
@@ -144,18 +151,19 @@ export default {
 .comment_images {
   display: flex;
   flex-flow: row wrap;
-  gap: 5px;
-  margin-top: 5px;
+  gap: 6px;
+  margin-top: 8px;
 
   img {
-    max-width: 240px;
+    max-width: 220px;
+    border-radius: 6px;
   }
 }
 
 .reply_floor {
-  padding: 0 0 0 @padding;
-  margin-left: @padding * 2;
-  border-radius: .5rem;
+  padding: 0 12px;
+  margin-left: 44px;
+  border-radius: 8px;
   &:last-child {
     margin-bottom: 12px;
   }
@@ -163,10 +171,10 @@ export default {
     border-bottom: none;
   }
   .right {
-    margin-right: 10px;
+    margin-right: 6px;
   }
 
-  background-color: var(--color-primary-light-500-alpha-700);
+  background-color: rgba(255, 255, 255, 0.06);
 }
 
 

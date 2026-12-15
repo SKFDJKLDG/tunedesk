@@ -1,11 +1,12 @@
 import { onBeforeUnmount, watch } from '@common/utils/vueTools'
 import { debounce } from '@common/utils/common'
 // import { setDesktopLyricInfo, onGetDesktopLyricInfo } from '@renderer/utils/ipc'
-// import { musicInfo } from '@renderer/store/player/state'
+import { musicInfo } from '@renderer/store/player/state'
 import {
   pause,
   play,
   setLyric,
+  refreshTranslation,
   stop,
   init,
   sendInfo,
@@ -23,7 +24,7 @@ export default () => {
     sendInfo()
   }
 
-  watch(() => appSetting['player.isShowLyricTranslation'], setLyric)
+  watch(() => [appSetting['player.isShowLyricTranslation'], appSetting['player.lyricLanguage'], musicInfo.id, musicInfo.lrc, musicInfo.tlrc], refreshTranslation, { immediate: true })
   watch(() => appSetting['player.isShowLyricRoma'], setLyric)
   watch(() => appSetting['player.isSwapLyricTranslationAndRoma'], setLyric)
   watch(() => appSetting['player.isPlayLxlrc'], setLyric)

@@ -1,7 +1,8 @@
 import { app, BrowserWindow, dialog, session } from 'electron'
+import getStore from '@main/utils/store'
 import path from 'node:path'
 import { createTaskBarButtons, getWindowSizeInfo } from './utils'
-import { getOSVersion, getPlatform, isLinux, isMac, isWin } from '@common/utils'
+import { getOSVersion, getPlatform, isWin } from '@common/utils'
 import { getProxy, openDevTools as handleOpenDevTools } from '@main/utils'
 import { mainSend } from '@common/mainIpc'
 import { sendFocus, sendTaskbarButtonClick } from './rendererEvent'
@@ -46,17 +47,19 @@ const winEvent = () => {
   browserWindow.on('leave-full-screen', () => {
     global.lx.event_app.main_window_fullscreen(false)
 
-    // macOS needs here to set resizable to false after exiting full screen
-    if (isMac) {
-      if (browserWindow?.resizable) {
-        browserWindow.setResizable(false)
-      }
-    }
+    browserWindow?.setResizable(true)
   })
 
   // https://github.com/electron/electron/issues/48859
   let isWindowShown = false
   const win = browserWindow
+  const saveSize = () => {
+    if (win.isMaximized() || win.isFullScreen() || win.isMinimized()) return
+    const { width, height } = win.getNormalBounds()
+    getStore('window').set('normal', { width, height })
+  }
+  win.on('resized', saveSize)
+  win.on('close', saveSize)
   const showWindowHandle = () => {
     if (isWindowShown || browserWindow !== win) return
     isWindowShown = true
@@ -85,7 +88,8 @@ const winEvent = () => {
 
 export const createWindow = () => {
   closeWindow()
-  const windowSizeInfo = getWindowSizeInfo(global.lx.appSetting['common.windowSizeId'])
+  const saved = getStore('window').get<{ width: number, height: number }>('normal')
+  const windowSizeInfo = saved?.width >= 900 && saved.height >= 600 ? saved : getWindowSizeInfo(global.lx.appSetting['common.windowSizeId'])
 
   const { shouldUseDarkColors, theme } = global.lx.theme
   const ses = session.fromPartition('persist:win-main')
@@ -104,8 +108,10 @@ export const createWindow = () => {
     hasShadow: global.envParams.cmdParams.dt,
     // enableRemoteModule: false,
     // icon: join(global.__static, isWin ? 'icons/256x256.ico' : 'icons/512x512.png'),
-    resizable: false,
-    maximizable: false,
+    resizable: true,
+    maximizable: true,
+    minWidth: 900,
+    minHeight: 600,
     fullscreenable: true,
     roundedCorners: global.envParams.cmdParams.dt,
     show: false,
@@ -124,7 +130,6 @@ export const createWindow = () => {
   if (global.envParams.cmdParams.dt) options.backgroundColor = theme.colors['--color-primary-light-1000']
   if (global.lx.appSetting['common.startInFullscreen']) {
     options.fullscreen = true
-    if (isLinux) options.resizable = true
   }
   browserWindow = new BrowserWindow(options)
 
@@ -195,6 +200,7 @@ export const minimize = () => {
   if (!browserWindow) return
   browserWindow.minimize()
 }
+export const windowMaximized = () => browserWindow?.isMaximized() ?? false
 export const maximize = () => {
   if (!browserWindow) return
   browserWindow.maximize()
@@ -229,7 +235,9 @@ export const hideWindow = () => {
 }
 export const setWindowBounds = (options: Partial<Electron.Rectangle>) => {
   if (!browserWindow) return
+  if (browserWindow.isMaximized()) browserWindow.unmaximize()
   browserWindow.setBounds(options)
+  getStore('window').set('normal', browserWindow.getNormalBounds())
 }
 export const setProgressBar = (progress: number, options?: Electron.ProgressBarOptions) => {
   if (!browserWindow) return
@@ -250,21 +258,7 @@ export const toggleDevTools = () => {
 
 export const setFullScreen = (isFullscreen: boolean): boolean => {
   if (!browserWindow) return false
-  // https://github.com/any-listen/any-listen/issues/190
-  // in electron ^41.2.0, windows -dt mode need to set resizable to true before setting full screen
-  if (!!global.envParams.cmdParams.dt || isLinux) {
-    // linux 需要先设置为可调整窗口大小才能全屏
-    if (isFullscreen) {
-      browserWindow.setResizable(isFullscreen)
-      browserWindow.setFullScreen(isFullscreen)
-    } else {
-      browserWindow.setFullScreen(isFullscreen)
-      // windows/linux need to set resizable to true after exiting full screen
-      if (!isMac) browserWindow.setResizable(isFullscreen)
-    }
-  } else {
-    browserWindow.setFullScreen(isFullscreen)
-  }
+  browserWindow.setFullScreen(isFullscreen)
   return isFullscreen
 }
 

@@ -3,7 +3,7 @@ import musicSdk from '@renderer/utils/musicSdk'
 import { openUrl, clipboardWriteText } from '@common/utils/electron'
 import { dialog } from '@renderer/plugins/Dialog'
 import { useI18n } from '@renderer/plugins/i18n'
-import { removeListMusics } from '@renderer/store/list/action'
+import { userRemoveListMusics } from '@renderer/store/list/userDelete'
 import { appSetting } from '@renderer/store/setting'
 import { formatMusicName, toOldMusicInfo } from '@renderer/utils/index'
 import { addDislikeInfo, hasDislike } from '@renderer/core/dislikeList'
@@ -61,10 +61,10 @@ export default ({ props, list, selectedList, removeAllSelect }) => {
         : Promise.resolve(true)
       )
       if (!confirm) return
-      removeListMusics({ listId: props.listId, ids: selectedList.value.map(m => m.id) })
+      await userRemoveListMusics({ listId: props.listId, ids: selectedList.value.map(m => m.id) })
       removeAllSelect()
     } else {
-      removeListMusics({ listId: props.listId, ids: [list.value[index].id] })
+      await userRemoveListMusics({ listId: props.listId, ids: [list.value[index].id] })
     }
   }
 

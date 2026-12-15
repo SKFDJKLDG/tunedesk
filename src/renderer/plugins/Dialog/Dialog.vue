@@ -3,7 +3,7 @@
     <main class="scroll" :class="[$style.main, { 'select': selection }]">{{ message }}</main>
     <footer :class="$style.footer">
       <Btn v-if="showCancel" :class="$style.btn" @click="handleCancel">{{ cancelBtnText }}</Btn>
-      <Btn :class="$style.btn" @click="handleComfirm">{{ confirmBtnText }}</Btn>
+      <Btn :class="[$style.btn, $style.confirmBtn]" @click="handleComfirm">{{ confirmBtnText }}</Btn>
     </footer>
   </Modal>
 </template>
@@ -74,21 +74,36 @@ export default {
 
 .main {
   flex: auto;
-  min-height: 40px;
-  padding: 15px 15px 0;
+  min-height: 44px;
+  padding: 22px 24px 10px;
   font-size: 14px;
-  // max-width: 320px;
-  min-width: 220px;
-  line-height: 1.5;
+  min-width: 280px;
+  max-width: 440px;
+  line-height: 1.6;
+  color: var(--qq-text-primary);
   white-space: pre-line;
 }
 
 .footer {
   flex: none;
-  padding: 15px;
+  padding: 14px 24px 20px;
   display: flex;
   flex-flow: row nowrap;
   justify-content: flex-end;
-  gap: 15px;
+  gap: 10px;
+}
+
+.btn {
+  min-width: 78px;
+}
+
+.confirmBtn {
+  background-color: var(--qq-accent) !important;
+  color: var(--qq-play-icon-on-accent) !important;
+  font-weight: 600;
+
+  &:hover {
+    background-color: var(--qq-accent-hover) !important;
+  }
 }
 </style>

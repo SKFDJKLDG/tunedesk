@@ -1,4 +1,5 @@
 import { contextBridge, ipcRenderer, webFrame } from 'electron'
+import { AsyncLocalStorage } from 'async_hooks'
 import needle from 'needle'
 import zlib from 'zlib'
 import { createCipheriv, publicEncrypt, constants, randomBytes, createHash } from 'crypto'
@@ -6,8 +7,10 @@ import USER_API_RENDERER_EVENT_NAME from '../rendererEvent/name'
 import { httpOverHttp, httpsOverHttp } from 'tunnel'
 
 
+const lane = process.argv.includes('--tunedesk-lane')
 const sendMessage = (action, data, status, message) => {
-  ipcRenderer.send(action, { data, status, message })
+  if (lane && action === USER_API_RENDERER_EVENT_NAME.response) pending.delete(data.requestKey)
+  ipcRenderer.send(lane ? 'lane:' + action : action, { data, status, message })
 }
 
 let isInitedApi = false
@@ -63,6 +66,17 @@ const verifyLyricInfo = (info) => {
     rlyric: (typeof info.rlyric == 'string' && info.rlyric.length < 5120) ? info.rlyric : null,
     lxlyric: (typeof info.lxlyric == 'string' && info.lxlyric.length < 8192) ? info.lxlyric : null,
   }
+}
+
+const scope = new AsyncLocalStorage()
+const pending = new Map()
+if (lane) {
+  ipcRenderer.on('lane:cancel', (_, key) => {
+    const requests = pending.get(key)
+    if (!requests) return
+    pending.delete(key)
+    for (const request of requests) request.abort()
+  })
 }
 
 const handleRequest = (context, { requestKey, data }) => {
@@ -159,11 +173,12 @@ const handleInit = (context, info) => {
     sendMessage(USER_API_RENDERER_EVENT_NAME.init, null, false, error.message)
     return
   }
-  sendMessage(USER_API_RENDERER_EVENT_NAME.init, sourceInfo, true)
-
   ipcRenderer.on(USER_API_RENDERER_EVENT_NAME.request, (event, data) => {
-    handleRequest(context, data)
+    if (!lane) return handleRequest(context, data)
+    pending.set(data.requestKey, new Set())
+    scope.run(data.requestKey, () => handleRequest(context, data))
   })
+  sendMessage(USER_API_RENDERER_EVENT_NAME.init, sourceInfo, true)
 }
 
 const handleShowUpdateAlert = (data, resolve, reject) => {
@@ -210,8 +225,12 @@ const initEnv = (userApi) => {
       }
       options.response_timeout = typeof timeout == 'number' && timeout > 0 ? Math.min(timeout, 60_000) : 60_000
 
+      const key = scope.getStore()
+      const requests = pending.get(key)
+      if (key && !requests) return () => {}
       let request = needle.request(method, url, data, options, (err, resp, body) => {
-        // console.log(err, resp, body)
+        requests?.delete(request)
+        if (key && !pending.has(key)) return
         try {
           if (err) {
             callback.call(this, err, null, null)
@@ -235,8 +254,10 @@ const initEnv = (userApi) => {
         }
       }).request
 
+      requests?.add(request)
       return () => {
-        if (!request.aborted) request.abort()
+        requests?.delete(request)
+        if (request && !request.aborted) request.abort()
         request = null
       }
     },
@@ -363,7 +384,7 @@ window.addEventListener('unhandledrejection', (event) => {
 })
 })()`)
 
-  webFrame.executeJavaScript(userApi.script).catch(_ => _)
+  webFrame.executeJavaScript(userApi.script).catch(() => { onError('Script execution failed') })
 }
 
 

@@ -1,6 +1,9 @@
 <template lang="pug">
 dt#download {{ $t('setting__download') }}
 dd
+  .gap-top(data-testid="setting-download-sync-delete")
+    base-checkbox(id="setting_download_sync_delete" :model-value="appSetting['download.syncDelete']" label="从我的歌单删除歌曲时，同步删除已下载记录与本地文件" @update:model-value="updateSetting({'download.syncDelete': $event})")
+    p(:class="$style.syncDeleteHint") 含取消喜欢、清空和删除歌单。仅最后一处移除时回收音频、残留、同名歌词与封面；移动和换源不触发。
   .gap-top
     base-checkbox(id="setting_download_enable" :model-value="appSetting['download.enable']" :label="$t('setting__download_enable')" @update:model-value="updateSetting({'download.enable': $event})")
   .gap-top
@@ -137,5 +140,11 @@ export default {
 // }
 .selectWidth {
   width: 60px;
+}
+.syncDeleteHint {
+  margin: 4px 0 2px 22px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--qq-text-muted);
 }
 </style>

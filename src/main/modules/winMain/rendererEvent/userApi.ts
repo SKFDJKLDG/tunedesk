@@ -10,9 +10,23 @@ import {
   cancelRequest,
   setAllowShowUpdateAlert,
 } from '@main/modules/userApi'
-import { sendEvent } from '@main/modules/winMain/main'
+import { syncRepository } from '@main/modules/userApi/syncRepository'
+import { closeLanes, invalidateLanes, sourceLane } from '@main/modules/userApi/lanes'
+import { getWebContents, sendEvent } from '@main/modules/winMain/main'
 
 export default () => {
+  global.lx.event_app.on('main_window_close', closeLanes)
+  global.lx.event_app.on('updated_config', (_, setting) => {
+    if (setting['common.disabledSources']) invalidateLanes(setting['common.disabledSources'])
+  })
+  mainHandle<LX.UserApi.SyncRequest, LX.UserApi.SyncResult>(WIN_MAIN_RENDERER_EVENT_NAME.sync_sources, async({ event, params }) => {
+    if (event.sender !== getWebContents()) throw new Error('仅主窗口可同步')
+    return syncRepository(params, message => { sendEvent(WIN_MAIN_RENDERER_EVENT_NAME.sync_sources, message) })
+  })
+  mainHandle<LX.UserApi.Lane, LX.UserApi.LaneResult>(WIN_MAIN_RENDERER_EVENT_NAME.source_lane, async({ event, params }) => {
+    if (event.sender !== getWebContents()) return null
+    return sourceLane(params)
+  })
   mainHandle<string, LX.UserApi.ImportUserApi>(WIN_MAIN_RENDERER_EVENT_NAME.import_user_api, async({ params: script }) => {
     return importApi(script)
   })

@@ -155,12 +155,11 @@ export default {
 .container {
   flex: none;
   position: relative;
-  width: 1em;
-  height: 1em;
+  width: 1.05em;
+  height: 1.05em;
   cursor: pointer;
   display: flex;
-  color: var(--color-primary);
-  // border: 1px solid #ccc;
+  color: var(--qq-accent);
   &:after {
     position: absolute;
     content: ' ';
@@ -168,10 +167,17 @@ export default {
     bottom: 0;
     left: 0;
     right: 0;
-    border: 1px solid var(--color-font-label);
-    transition: border-color 0.2s ease;
-    border-radius: 2px;
+    border: 1.5px solid var(--qq-border-strong);
+    transition: border-color 0.16s ease;
+    border-radius: 4px;
   }
+}
+.container:focus-visible { outline: 2px solid var(--qq-accent); outline-offset: 2px; }
+.container[role=radio] {
+  &:after { border-radius: 50%; }
+  &[aria-checked=true]:after { border-color: var(--qq-accent); }
+  .icon { border-radius: 50%; background: currentColor; padding: 3px; box-sizing: border-box; background-clip: content-box; }
+  use { display: none; }
 }
 .icon {
   transition: 0.3s ease;

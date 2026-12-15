@@ -1,8 +1,7 @@
 import { getNow, TimeoutTools } from './utils'
 
 const timeFieldExp = /^(?:\[[\d:.]+\])+/g
-const timeExp = /\d{1,3}(:\d{1,3}){0,2}(?:\.\d{1,3})/g
-const msTimeRxp = /\[\d{1,3}(:\d{1,3}){0,2}\.\d{3}]/
+const timeExp = /\d{1,3}(?::\d{1,3}){0,2}(?:\.\d{1,3})?/g
 const tagRegMap = {
   title: 'ti',
   artist: 'ar',
@@ -13,13 +12,10 @@ const tagRegMap = {
 
 const timeoutTools = new TimeoutTools()
 
-const t_rxp_1 = /^0+(\d+)/
-const t_rxp_2 = /:0+(\d+)/g
-const t_rxp_3 = /\.0+(\d+)/
 const formatTimeLabel = (label) => {
-  return label.replace(t_rxp_1, '$1')
-    .replace(t_rxp_2, ':$1')
-    .replace(t_rxp_3, '.$1')
+  const [clock, fraction = ''] = label.split('.')
+  const seconds = clock.split(':').reduce((total, part) => total * 60 + Number(part), 0)
+  return seconds * 1000 + Number(fraction.padEnd(3, '0'))
 }
 
 const parseExtendedLyric = (lrcLinesMap, extendedLyric) => {
@@ -35,8 +31,8 @@ const parseExtendedLyric = (lrcLinesMap, extendedLyric) => {
         const times = timeField.match(timeExp)
         if (times == null) continue
         for (let time of times) {
-          const timeStr = formatTimeLabel(time)
-          const targetLine = lrcLinesMap[timeStr]
+          const timeMs = formatTimeLabel(time)
+          const targetLine = lrcLinesMap[timeMs]
           if (targetLine) targetLine.extendedLyrics.push(text)
         }
       }
@@ -83,7 +79,6 @@ export default class LinePlayer {
 
   _initLines() {
     this.lines = []
-    const isMsTime = msTimeRxp.test(this.lyric)
     const lines = this.lyric.split(/\r\n|\r|\n/)
     const linesMap = {}
     for (let i = 0; i < lines.length; i++) {
@@ -96,23 +91,13 @@ export default class LinePlayer {
           const times = timeField.match(timeExp)
           if (times == null) continue
           for (let time of times) {
-            const timeStr = formatTimeLabel(time)
-            if (linesMap[timeStr]) {
-              linesMap[timeStr].extendedLyrics.push(text)
+            const timeMs = formatTimeLabel(time)
+            if (linesMap[timeMs]) {
+              linesMap[timeMs].extendedLyrics.push(text)
               continue
             }
-            const timeArr = timeStr.split(':')
-            if (timeArr.length > 3) continue
-            else if (timeArr.length < 3) for (let i = 3 - timeArr.length; i--;) timeArr.unshift('0')
-            if (timeArr[2].indexOf('.') > -1) timeArr.splice(2, 1, ...timeArr[2].split('.'))
-            let msTime = timeArr[3] || '0'
-            if (!isMsTime) {
-              if (msTime.length == 1) msTime = '0' + msTime
-              msTime = msTime + '0'
-            }
-
-            linesMap[timeStr] = {
-              time: parseInt(timeArr[0]) * 60 * 60 * 1000 + parseInt(timeArr[1]) * 60 * 1000 + parseInt(timeArr[2]) * 1000 + parseInt(msTime),
+            linesMap[timeMs] = {
+              time: timeMs,
               text,
               extendedLyrics: [],
             }

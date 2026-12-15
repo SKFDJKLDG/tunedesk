@@ -49,66 +49,64 @@ export default {
 @import '@renderer/assets/styles/layout.less';
 
 .main {
-  // padding: 15px;
-  // max-width: 400px;
-  // min-width: 460px;
-  // min-height: 200px;
-  // width: ;
   flex: auto;
   display: flex;
   flex-flow: column nowrap;
   justify-content: center;
-  // min-height: 0;
-  // max-height: 100%;
-  // overflow: hidden;
+  padding: 20px 22px 0;
+  color: var(--qq-text-primary);
+
   h2 {
-    margin: 20px;
+    margin: 0 0 14px;
     font-size: 16px;
-    color: var(--color-font);
+    font-weight: 700;
+    color: var(--qq-text-primary);
     line-height: 1.3;
-    text-align: center;
   }
 }
 
 .content {
   flex: auto;
-  // min-height: 100px;
   max-height: 100%;
   display: flex;
-  padding: 0 15px;
 }
 .textarea {
   width: 100%;
   height: 100%;
-  border: none;
+  border: 1px solid var(--qq-border);
   outline: none;
-  border-radius: 4px;
-  padding: 5px;
-  background-color: var(--color-primary-light-200-alpha-900);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background-color: var(--qq-main-bg);
+  color: var(--qq-text-primary);
   box-sizing: border-box;
   font-family: inherit;
+  font-size: 13px;
+  line-height: 1.6;
   resize: none;
+
+  &:focus {
+    border-color: var(--qq-accent);
+  }
 }
 
 .footer {
   box-sizing: border-box;
   flex: none;
-  // width: @width;
-  padding: 15px 15px;
-  // padding: 2px 0;
+  padding: 14px 22px 18px;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
 }
 .tips {
-  // padding: 10px 15px;
   font-size: 12px;
-  line-height: 1.25;
-  color: var(--color-550);
+  line-height: 1.4;
+  color: var(--qq-text-muted);
   white-space: pre-wrap;
 }
 .btn {
-  min-width: 80px;
+  min-width: 88px;
 }
 
 </style>

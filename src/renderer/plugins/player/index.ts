@@ -1,7 +1,14 @@
+import { reactive, ref, watch } from '@common/utils/vueTools'
+import { canProcess, presets, restoreEQ } from './equalizer'
+
 interface HTMLAudioElementChrome extends HTMLAudioElement {
   setSinkId: (id: string) => Promise<void>
 }
 let audio: HTMLAudioElementChrome | null = null
+let nativeAudio: HTMLAudioElementChrome
+let localAudio: HTMLAudioElementChrome
+export const bypass = ref(false)
+export const eq = reactive(restoreEQ(localStorage.getItem('tunedesk.eq')))
 let audioContext: AudioContext
 let mediaSource: MediaElementAudioSourceNode
 let analyser: AnalyserNode
@@ -61,10 +68,14 @@ export const soundR = 0.5
 export const createAudio = () => {
   if (audio) return
   audio = new window.Audio() as HTMLAudioElementChrome
+  window.lxData.audio = audio
   audio.controls = false
   audio.autoplay = true
   audio.preload = 'auto'
-  audio.crossOrigin = 'anonymous'
+  localAudio = audio
+  nativeAudio = new window.Audio() as HTMLAudioElementChrome
+  nativeAudio.autoplay = true
+  nativeAudio.preload = 'auto'
 
   // https://developer.chrome.com/blog/autoplay
   audio.addEventListener('playing', () => {
@@ -130,7 +141,7 @@ const initAdvancedAudioFeatures = () => {
   initPanner()
   initGain()
   // source -> analyser -> biquadFilter -> pitchShifter -> [(convolver & convolverSource)->convolverDynamicsCompressor] -> panner -> gain
-  mediaSource = audioContext.createMediaElementSource(audio)
+  mediaSource = audioContext.createMediaElementSource(localAudio)
   mediaSource.connect(analyser)
   analyser.connect(biquads.get(`hz${freqs[0]}`)!)
   const lastBiquadFilter = (biquads.get(`hz${freqs.at(-1)!}`)!)
@@ -138,7 +149,33 @@ const initAdvancedAudioFeatures = () => {
   lastBiquadFilter.connect(convolver)
   convolverDynamicsCompressor.connect(panner)
   panner.connect(gainNode)
-  gainNode.connect(audioContext.destination)
+  const bass = audioContext.createBiquadFilter()
+  bass.type = 'lowshelf'
+  bass.frequency.value = 140
+  gainNode.connect(bass)
+  const processed = audioContext.createGain()
+  const dry = audioContext.createGain()
+  mediaSource.connect(dry).connect(audioContext.destination)
+  bass.connect(processed).connect(audioContext.destination)
+  const delay = audioContext.createDelay()
+  delay.delayTime.value = 0.019
+  const wet = audioContext.createGain()
+  const pan = audioContext.createStereoPanner()
+  pan.pan.value = 0.8
+  bass.connect(delay).connect(pan).connect(wet).connect(audioContext.destination)
+  dry.gain.value = eq.enabled ? 0 : 1
+  processed.gain.value = eq.enabled ? 1 : 0
+  watch(eq, () => {
+    const gains = eq.name === '自定义' ? eq.custom : presets[eq.name]
+    const ramp = (param: AudioParam, value: number) => param.setTargetAtTime(value, audioContext.currentTime, 0.015)
+    freqs.forEach((freq, i) => {
+      ramp(biquads.get(`hz${freq}`)!.gain, eq.enabled ? gains[i] : 0)
+    })
+    ramp(processed.gain, eq.enabled ? 1 : 0)
+    ramp(dry.gain, eq.enabled ? 0 : 1)
+    ramp(bass.gain, eq.enabled && eq.bass ? 5 : 0)
+    ramp(wet.gain, eq.enabled && eq.surround ? 0.23 : 0)
+  }, { immediate: true })
 
   // 音频输出设备改变时刷新 audio node 连接
   window.app_event.on('playerDeviceChanged', handleMediaListChange)
@@ -151,7 +188,7 @@ const initAdvancedAudioFeatures = () => {
 }
 
 const handleMediaListChange = () => {
-  mediaSource.disconnect()
+  mediaSource.disconnect(analyser)
   mediaSource.connect(analyser)
 }
 
@@ -316,11 +353,11 @@ const disconnectNode = () => {
 }
 const connectPitchShifterNode = () => {
   console.log('connect Pitch Shifter Node')
-  audio!.addEventListener('playing', connectNode)
-  audio!.addEventListener('pause', disconnectNode)
-  audio!.addEventListener('waiting', disconnectNode)
-  audio!.addEventListener('emptied', disconnectNode)
-  if (audio!.paused) disconnectNode()
+  localAudio.addEventListener('playing', connectNode)
+  localAudio.addEventListener('pause', disconnectNode)
+  localAudio.addEventListener('waiting', disconnectNode)
+  localAudio.addEventListener('emptied', disconnectNode)
+  if (localAudio.paused) disconnectNode()
 
   const lastBiquadFilter = (biquads.get(`hz${freqs.at(-1)!}`)!)
   lastBiquadFilter.disconnect()
@@ -342,10 +379,10 @@ const disconnectPitchShifterNode = () => {
   lastBiquadFilter.connect(convolverSourceGainNode)
   pitchShifterNodeLoadStatus = 'unconnect'
 
-  audio!.removeEventListener('playing', connectNode)
-  audio!.removeEventListener('pause', disconnectNode)
-  audio!.removeEventListener('waiting', disconnectNode)
-  audio!.removeEventListener('emptied', disconnectNode)
+  localAudio.removeEventListener('playing', connectNode)
+  localAudio.removeEventListener('pause', disconnectNode)
+  localAudio.removeEventListener('waiting', disconnectNode)
+  localAudio.removeEventListener('emptied', disconnectNode)
   connectNode()
 }
 const loadPitchShifterNode = () => {
@@ -392,8 +429,36 @@ export const setPitchShifter = (val: number) => {
 
 export const hasInitedAdvancedAudioFeatures = (): boolean => audioContext != null
 
+watch(eq, () => {
+  localStorage.setItem('tunedesk.eq', JSON.stringify(eq))
+  if (eq.enabled && audio === localAudio && audio?.src) initAdvancedAudioFeatures()
+})
+
+const route = (native: boolean) => {
+  const next = native ? nativeAudio : localAudio
+  bypass.value = native
+  if (audio && audio !== next) {
+    audio.pause()
+    audio.removeAttribute('src')
+    audio.load()
+    next.volume = audio.volume
+    next.muted = audio.muted
+    next.loop = audio.loop
+    next.defaultPlaybackRate = audio.defaultPlaybackRate
+    next.playbackRate = audio.playbackRate
+    next.preservesPitch = audio.preservesPitch
+    audio = window.lxData.audio = next
+  }
+  return next
+}
+
+export const getNativeAudio = () => route(true)
+
 export const setResource = (src: string) => {
-  if (audio) audio.src = src
+  if (!audio) return
+  route(!canProcess(src, location.href))
+  if (!bypass.value && eq.enabled) initAdvancedAudioFeatures()
+  audio.src = src
 }
 
 export const setPlay = () => {
@@ -406,9 +471,15 @@ export const setPause = () => {
 
 export const setStop = () => {
   if (audio) {
-    audio.src = ''
+    audio.pause()
     audio.removeAttribute('src')
+    audio.load()
   }
+}
+
+export const getCurrentAudioSrc = (): string => {
+  if (!audio) return ''
+  return audio.currentSrc.length ? audio.currentSrc : audio.src
 }
 
 export const isEmpty = (): boolean => !audio?.src
@@ -451,7 +522,7 @@ export const setCurrentTime = (time: number) => {
 
 export const setMediaDeviceId = async(mediaDeviceId: string): Promise<void> => {
   if (!audio) return
-  return audio.setSinkId(mediaDeviceId)
+  await Promise.all([localAudio.setSinkId(mediaDeviceId), nativeAudio.setSinkId(mediaDeviceId)])
 }
 
 export const setVolume = (volume: number) => {
@@ -469,96 +540,28 @@ export const getDuration = () => {
 
 type Noop = () => void
 
-export const onPlaying = (callback: Noop) => {
-  if (!audio) throw new Error('audio not defined')
-
-  audio.addEventListener('playing', callback)
+const listen = (name: string, callback: Noop) => {
+  const handle = (event: Event) => {
+    if (event.target === audio) callback()
+  }
+  localAudio.addEventListener(name, handle)
+  nativeAudio.addEventListener(name, handle)
   return () => {
-    audio?.removeEventListener('playing', callback)
+    localAudio.removeEventListener(name, handle)
+    nativeAudio.removeEventListener(name, handle)
   }
 }
 
-export const onPause = (callback: Noop) => {
-  if (!audio) throw new Error('audio not defined')
-
-  audio?.addEventListener('pause', callback)
-  return () => {
-    audio?.removeEventListener('pause', callback)
-  }
-}
-
-export const onEnded = (callback: Noop) => {
-  if (!audio) throw new Error('audio not defined')
-
-  audio.addEventListener('ended', callback)
-  return () => {
-    audio?.removeEventListener('ended', callback)
-  }
-}
-
-export const onError = (callback: Noop) => {
-  if (!audio) throw new Error('audio not defined')
-
-  audio.addEventListener('error', callback)
-  return () => {
-    audio?.removeEventListener('error', callback)
-  }
-}
-
-export const onLoadeddata = (callback: Noop) => {
-  if (!audio) throw new Error('audio not defined')
-
-  audio.addEventListener('loadeddata', callback)
-  return () => {
-    audio?.removeEventListener('loadeddata', callback)
-  }
-}
-
-export const onLoadstart = (callback: Noop) => {
-  if (!audio) throw new Error('audio not defined')
-
-  audio.addEventListener('loadstart', callback)
-  return () => {
-    audio?.removeEventListener('loadstart', callback)
-  }
-}
-
-export const onCanplay = (callback: Noop) => {
-  if (!audio) throw new Error('audio not defined')
-
-  audio.addEventListener('canplay', callback)
-  return () => {
-    audio?.removeEventListener('canplay', callback)
-  }
-}
-
-export const onEmptied = (callback: Noop) => {
-  if (!audio) throw new Error('audio not defined')
-
-  audio.addEventListener('emptied', callback)
-  return () => {
-    audio?.removeEventListener('emptied', callback)
-  }
-}
-
-export const onTimeupdate = (callback: Noop) => {
-  if (!audio) throw new Error('audio not defined')
-
-  audio.addEventListener('timeupdate', callback)
-  return () => {
-    audio?.removeEventListener('timeupdate', callback)
-  }
-}
-
-// 缓冲中
-export const onWaiting = (callback: Noop) => {
-  if (!audio) throw new Error('audio not defined')
-
-  audio.addEventListener('waiting', callback)
-  return () => {
-    audio?.removeEventListener('waiting', callback)
-  }
-}
+export const onPlaying = (callback: Noop) => listen('playing', callback)
+export const onPause = (callback: Noop) => listen('pause', callback)
+export const onEnded = (callback: Noop) => listen('ended', callback)
+export const onError = (callback: Noop) => listen('error', callback)
+export const onLoadeddata = (callback: Noop) => listen('loadeddata', callback)
+export const onLoadstart = (callback: Noop) => listen('loadstart', callback)
+export const onCanplay = (callback: Noop) => listen('canplay', callback)
+export const onEmptied = (callback: Noop) => listen('emptied', callback)
+export const onTimeupdate = (callback: Noop) => listen('timeupdate', callback)
+export const onWaiting = (callback: Noop) => listen('waiting', callback)
 
 // 可见性改变
 export const onVisibilityChange = (callback: Noop) => {

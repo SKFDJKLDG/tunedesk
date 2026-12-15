@@ -1,12 +1,26 @@
 <template>
   <div :class="$style.container">
-    <div :class="$style.header">
-      <div :class="$style.left">
+    <div :class="$style.topHeader">
+      <div :class="$style.titleRow">
+        <h1 :class="$style.pageTitle">歌单广场</h1>
+        <div :class="$style.rightControls">
+          <button type="button" class="qq-pill-btn" data-testid="qq-open-list-btn" @click="visibleOpenSongListModal = true">
+            {{ $t('songlist__import_input_show_btn') }}
+          </button>
+          <base-selection
+            :model-value="source"
+            :class="$style.select"
+            :list="sourceList"
+            item-key="id"
+            item-name="name"
+            @update:model-value="handleToggleSource"
+          />
+        </div>
+      </div>
+      <div :class="$style.filterBar">
         <tag-list :source="source" :tag-id="tagId" :sort-id="sortId" />
         <sort-tab :source="source" :tag-id="tagId" :sort-id="sortId" />
       </div>
-      <base-btn :class="$style.btn" outline min @click="visibleOpenSongListModal = true">{{ $t('songlist__import_input_show_btn') }}</base-btn>
-      <base-selection :model-value="source" :class="$style.select" :list="sourceList" item-key="id" item-name="name" @update:model-value="handleToggleSource" />
     </div>
     <list-view :source="source" :tag-id="tagId" :sort-id="sortId" :page="page" />
     <open-list-modal v-model="visibleOpenSongListModal" :source-list="sourceList" />
@@ -28,7 +42,6 @@ const source = ref<LX.OnlineSource>('kw')
 const tagId = ref<string>('')
 const sortId = ref<string>('')
 const page = ref<number>(1)
-
 
 interface Query {
   source?: string
@@ -73,7 +86,6 @@ const verifyQueryParams = async function(this: any, to: { query: Query, path: st
   page.value = _page ? parseInt(_page) : 1
   void setSongListSetting({ source: _source, tagId: _tagId, sortId: _sortId })
 }
-
 
 export default {
   components: {
@@ -124,91 +136,46 @@ export default {
   display: flex;
   flex-flow: column nowrap;
   position: relative;
+  background-color: var(--qq-main-bg);
 }
-.header {
+
+.topHeader {
   flex: none;
-  width: 100%;
-  display: flex;
-  flex-flow: row nowrap;
-  // padding-right: 5px;
-  // box-sizing: border-box;
-  padding-bottom: 5px;
-}
-.left {
-  flex: auto;
-  display: flex;
-  flex-flow: row nowrap;
+  padding: 6px 28px 8px;
 }
 
-.btn {
-  color: var(--color-font);
-  transition: color @transition-fast;
-  background: none !important;
-  &:hover {
-    color: var(--color-primary-font-hover);
-  }
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
 }
 
+.pageTitle {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--qq-text-primary);
+  margin: 0;
+}
+
+.rightControls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.filterBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--qq-border);
+  padding-bottom: 4px;
+}
 
 .select {
-  font-size: 12px;
-  width: auto;
+  font-size: 12.5px;
+  width: 112px;
   flex: none;
-  padding: 0 5px;
-
-  &:hover {
-    :global(.icon) {
-      opacity: 1;
-    }
-  }
-
-
-  :global {
-    .label-content {
-      background-color: transparent !important;
-      transition: color @transition-fast;
-      color: var(--color-font);
-      // line-height: 38px;
-      // height: 38px;
-      border-radius: 0;
-      &:hover {
-        // background: none !important;
-        color: var(--color-primary-font-hover);
-        .icon {
-          opacity: 1;
-          // color: var(--color-primary-font-hover);
-        }
-      }
-    }
-    // .label {
-    //   color: var(--color-font) !important;
-    // }
-    .icon {
-      svg {
-        width: .8em;
-      }
-      // opacity: .6;
-      // transition: color @transition-fast;
-      // color: var(--color-font-label);
-    }
-
-    .selection-list {
-      max-height: 500px;
-      box-shadow: 0 1px 4px 0 rgba(0,0,0,.2);
-      li {
-        // background-color: var(--color-main-background);
-        text-align: center;
-        line-height: 38px;
-        font-size: 13px;
-        &:hover {
-          background-color: var(--color-button-background-hover);
-        }
-        &:active {
-          background-color: var(--color-button-background-active);
-        }
-      }
-    }
-  }
 }
-
 </style>

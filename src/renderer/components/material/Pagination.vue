@@ -111,76 +111,56 @@ export default {
 
 .pagination {
   display: inline-block;
-  background-color: var(--color-button-background);
-  // border-top-left-radius: 8px;
-  border-radius: @radius-border;
+  background-color: transparent;
   ul {
     display: flex;
     flex-flow: row nowrap;
-    // border: .0625rem solid @theme_color2;
-    // border-radius: .3125rem;
+    gap: 6px;
     li {
-      // margin-right: @padding;
-      // color: var(--color-button-font);
-      // border: .0625rem solid @theme_line;
-      // border-radius: .3125rem;
-      transition: 0.4s ease;
-      transition-property: all;
       line-height: 1.2;
       display: flex;
-      // border-right: none;
       svg {
         height: 1em;
       }
       span,
       button {
-        display: block;
-        padding: 7px 12px;
-        line-height: 1.2;
-        color: var(--color-button-font);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 30px;
+        height: 30px;
+        padding: 0 8px;
+        border-radius: 8px;
+        line-height: 1;
+        color: var(--qq-text-secondary);
         font-size: 13px;
+        box-sizing: border-box;
       }
       &.active {
         span {
-          background-color: var(--color-button-background-selected);
+          background-color: var(--qq-accent);
+          color: var(--qq-play-icon-on-accent);
+          font-weight: 600;
         }
       }
       button {
-        background-color: transparent;
+        background-color: var(--qq-btn-bg);
         border: none;
         cursor: pointer;
         outline: none;
-        transition: background-color .3s ease;
+        transition: background-color .15s ease, color .15s ease;
         &:hover {
-          background-color: var(--color-button-background-hover);
+          background-color: var(--qq-btn-hover-bg);
+          color: var(--qq-text-primary);
         }
         &:active {
-          background-color: var(--color-button-background-active);
+          background-color: var(--qq-btn-active-bg);
         }
       }
       &.disabled {
         span {
-          opacity: .3;
-        }
-      }
-      &:first-child {
-        span, button {
-          border-top-left-radius: @radius-border;
-          border-bottom-left-radius: @radius-border;
-        }
-        // border-right: .0625rem solid @theme_line;
-      }
-      &:last-child {
-        span, button {
-          border-top-right-radius: @radius-border;
-          border-bottom-right-radius: @radius-border;
-        }
-        // border-right: .0625rem solid @theme_line;
-      }
-      &:first-child, &:last-child, &.first, &.last {
-        span,
-        button {
-          line-height: 0;
+          opacity: .35;
+          background-color: var(--qq-btn-bg);
         }
       }
     }
