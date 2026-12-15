@@ -807,7 +807,7 @@ const handleMenuClick = (action: any) => {
   flex: auto;
   min-height: 0;
   -webkit-app-region: no-drag;
-  padding-right: 2px;
+  padding-right: 8px;
 }
 
 .newListBox {
