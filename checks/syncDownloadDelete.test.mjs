@@ -271,22 +271,44 @@ test('shared song across two playlists preserves download record and files until
   writeFileSync(audio, 'flac-data')
   writeFileSync(lrc, '[00:01.00]line')
 
-  h.userLists.push({ id: 'u_a', name: 'A', locationUpdateTime: null })
-  h.lists.set('love', [s1])
-  h.lists.set('u_a', [{ ...s1, id: 'wy_alias', meta: { songmid: '777' } }])
+  h.userLists.push({ id: 'u_a', name: 'A', locationUpdateTime: null }, { id: 'u_b', name: 'B', locationUpdateTime: null })
+  h.lists.set('u_a', [s1])
+  h.lists.set('u_b', [{ ...s1, id: 'wy_alias', meta: { songmid: '777' } }])
   h.setDownloadRows([makeTask(s1, audio, 'flac')])
 
-  // 只删 love 中的一份 -> 仍存在于 u_a（按 source + songmid 匹配），保留下载记录与文件
-  const first = await h.invokeUserDelete({ kind: 'songs', listId: 'love', ids: [s1.id] })
+  // 只删 u_a 中的一份 -> 仍存在于 u_b（按 source + songmid 匹配），保留下载记录与文件
+  const first = await h.invokeUserDelete({ kind: 'songs', listId: 'u_a', ids: [s1.id] })
   assert.equal(first.plan.token, '')
   assert.equal(first.result, null)
   assert.equal(h.getDownloadRows().length, 1)
   assert.equal(existsSync(audio), true)
   assert.equal(existsSync(lrc), true)
 
-  // 删除最后一处引用 u_a -> 同步删除
-  const second = await h.invokeUserDelete({ kind: 'lists', ids: ['u_a'] })
+  // 删除最后一处引用 u_b -> 同步删除
+  const second = await h.invokeUserDelete({ kind: 'lists', ids: ['u_b'] })
   assert.equal(second.result.count, 2)
+  assert.equal(h.getDownloadRows().length, 0)
+  assert.equal(existsSync(audio), false)
+  assert.equal(existsSync(lrc), false)
+})
+
+test('removing a song from love cascades to all custom playlists and sync-deletes download record and local files', async t => {
+  const h = await createHarness(t)
+  const s1 = makeSong('wy_cascade', 'wy', '888')
+  const audio = join(h.savePath, 'cascade.flac')
+  const lrc = join(h.savePath, 'cascade.lrc')
+  writeFileSync(audio, 'flac-data')
+  writeFileSync(lrc, '[00:01.00]line')
+
+  h.userLists.push({ id: 'u_a', name: 'A', locationUpdateTime: null })
+  h.lists.set('love', [s1])
+  h.lists.set('u_a', [{ ...s1, id: 'wy_cascade_alias', meta: { songmid: '888' } }])
+  h.setDownloadRows([makeTask(s1, audio, 'flac')])
+
+  const res = await h.invokeUserDelete({ kind: 'songs', listId: 'love', ids: [s1.id] })
+  assert.equal(h.lists.get('love').length, 0)
+  assert.equal(h.lists.get('u_a').length, 0)
+  assert.equal(res.result.count, 2)
   assert.equal(h.getDownloadRows().length, 0)
   assert.equal(existsSync(audio), false)
   assert.equal(existsSync(lrc), false)

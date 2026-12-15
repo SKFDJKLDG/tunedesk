@@ -7,6 +7,17 @@ import { candidates, inspect, recycle, trashWithRetry } from './downloadCleanup'
 
 type Row = LX.Download.ListItem
 type Song = LX.Music.MusicInfo
+const songmidOf = (song: Song): string => {
+  const meta = song.meta as { songmid?: unknown, songId?: unknown } | undefined
+  if (typeof meta?.songmid === 'string' || typeof meta?.songmid === 'number') return String(meta.songmid)
+  if (typeof meta?.songId === 'string' || typeof meta?.songId === 'number') return String(meta.songId)
+  return ''
+}
+const matchTrack = (target: Song, candidate: Song): boolean => {
+  if (target.id === candidate.id) return true
+  const mid = songmidOf(target)
+  return Boolean(mid && target.source === candidate.source && mid === songmidOf(candidate))
+}
 const enabled = (): boolean => {
   const value = global.lx.appSetting['download.syncDelete']
   return typeof value == 'boolean' && value
@@ -77,20 +88,46 @@ export default () => {
     const start = revision
     const root = global.lx.appSetting['download.savePath']
     let removed: Song[] = []
+    const needCascade = params.kind == 'songs' && params.listId == LIST_IDS.LOVE
     try {
-      if (enabled()) removed = await snapshot(params)
+      if (enabled() || needCascade) removed = await snapshot(params)
     } catch {
       plan.failed = true
     }
     const service = global.lx.event_list
+    let expectedMutations = 0
     switch (params.kind) {
-      case 'songs': await service.list_music_remove(params.listId, params.ids); break
-      case 'clear': await service.list_music_clear(params.ids); break
-      case 'lists': await service.list_remove(params.ids); break
-      default: throw Error('Unknown action')
+      case 'songs': {
+        await service.list_music_remove(params.listId, params.ids)
+        expectedMutations++
+        if (params.listId == LIST_IDS.LOVE) {
+          const userLists = await db().getAllUserList()
+          for (const ul of userLists) {
+            const items = await db().getListMusics(ul.id)
+            const matchedIds = items
+              .filter(item => params.ids.includes(item.id) || removed.some(r => matchTrack(r, item)))
+              .map(item => item.id)
+            if (matchedIds.length) {
+              await service.list_music_remove(ul.id, matchedIds)
+              expectedMutations++
+            }
+          }
+        }
+        break
+      }
+      case 'clear':
+        await service.list_music_clear(params.ids)
+        expectedMutations++
+        break
+      case 'lists':
+        await service.list_remove(params.ids)
+        expectedMutations++
+        break
+      default:
+        throw Error('Unknown action')
     }
     if (!removed.length || !enabled()) return plan
-    if (revision != start + 1 || root !== global.lx.appSetting['download.savePath']) {
+    if (revision != start + expectedMutations || root !== global.lx.appSetting['download.savePath']) {
       plan.failed = true
       return plan
     }
