@@ -1,8 +1,9 @@
 import { getMusicFilePath } from '@renderer/utils/music'
 import { buildSavePath } from '@renderer/store/download/utils'
+import { downloadList } from '@renderer/store/download/state'
 import { encodePath } from '@common/utils/common'
 import { userApi } from '@renderer/store'
-import { cancelSource, playSources } from '../sourcePool'
+import { cancelSource, playCachedSource, playSources } from '../sourcePool'
 import { getNativeAudio, isEmpty, onCanplay, onError, setPause, setPlay, setResource, setStop } from '@renderer/plugins/player'
 import { isPlay, playedList, playInfo, playMusicInfo, tempPlayList, musicInfo as _musicInfo } from '@renderer/store/player/state'
 import {
@@ -152,6 +153,18 @@ export const setMusicUrl = (musicInfo: LX.Music.MusicInfo | LX.Download.ListItem
       const path = await getMusicFilePath(musicInfo, download ? buildSavePath(musicInfo) : '')
       if (!current()) return null
       if (path) return download ? path : encodePath(path)
+    }
+    if (!isRefresh && !target && !download && song.source !== 'local') {
+      const downloaded = downloadList.find(d => d.isComplate && d.metadata.musicInfo.id === song.id)
+      if (downloaded) {
+        const localPath = await getMusicFilePath(downloaded, buildSavePath(downloaded))
+        if (!current()) return null
+        if (localPath) return localPath
+      }
+    }
+    if (!isRefresh && await playCachedSource(song, getNativeAudio(), target)) {
+      if (current() && resumeTime > 0) window.app_event.setProgress(resumeTime)
+      return null
     }
     await playSources(song, getNativeAudio(), setAllStatus, target)
     if (current() && resumeTime > 0) window.app_event.setProgress(resumeTime)

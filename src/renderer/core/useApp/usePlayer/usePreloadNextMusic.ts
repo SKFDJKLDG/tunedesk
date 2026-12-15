@@ -5,6 +5,7 @@ import { musicInfo } from '@renderer/store/player/state'
 // import { getList } from '@renderer/store/utils'
 import { getNextPlayMusicInfo, resetRandomNextMusicInfo } from '@renderer/core/player'
 import { getMusicUrl } from '@renderer/core/music'
+import { preloadSource } from '@renderer/core/sourcePool'
 import { userApi } from '@renderer/store'
 import { appSetting } from '@renderer/store/setting'
 
@@ -57,21 +58,22 @@ const resetPreloadInfo = () => {
   preloadMusicInfo.isLoading = false
 }
 const preloadNextMusicUrl = async(curTime: number) => {
-  if (userApi.list.length) return
   if (preloadMusicInfo.isLoading || curTime - preloadMusicInfo.preProgress < 3) return
   preloadMusicInfo.isLoading = true
-  console.log('preload next music url')
   const info = await getNextPlayMusicInfo()
   if (info) {
     preloadMusicInfo.info = info
-    const url = await getMusicUrl({ musicInfo: info.musicInfo }).catch(() => '')
-    if (url) {
-      console.log('preload url', url)
-      const result = await checkMusicUrl(url)
-      if (!result) {
-        const url = await getMusicUrl({ musicInfo: info.musicInfo, isRefresh: true }).catch(() => '')
-        void checkMusicUrl(url)
-        console.log('preload url refresh', url)
+    if (userApi.list.length) {
+      const song = 'progress' in info.musicInfo ? info.musicInfo.metadata.musicInfo : info.musicInfo
+      if (song.source !== 'local') await preloadSource(song).catch(() => {})
+    } else {
+      const url = await getMusicUrl({ musicInfo: info.musicInfo }).catch(() => '')
+      if (url) {
+        const result = await checkMusicUrl(url)
+        if (!result) {
+          const refreshed = await getMusicUrl({ musicInfo: info.musicInfo, isRefresh: true }).catch(() => '')
+          void checkMusicUrl(refreshed)
+        }
       }
     }
   }
@@ -101,7 +103,7 @@ export default () => {
   const rOnTimeupdate = onTimeupdate(() => {
     const time = getCurrentTime()
     const duration = playProgress.maxPlayTime
-    if (duration > 10 && duration - time < 10 && !preloadMusicInfo.info) {
+    if (duration > 15 && duration - time < 15 && !preloadMusicInfo.info) {
       void preloadNextMusicUrl(time)
     }
   })

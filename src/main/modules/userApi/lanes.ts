@@ -13,7 +13,10 @@ interface Lane {
   sources?: LX.UserApi.UserApiSources
   leases: Map<string, Lease>
   timer?: NodeJS.Timeout
+  idleSince?: number
 }
+
+const MAX_IDLE_LANES = 4
 
 const alerted = new Set<string>()
 const lanes = new Map<string, Lane>()
@@ -95,6 +98,7 @@ export const sourceLane = async({ key, id, request }: LX.UserApi.Lane): Promise<
     if (!lane) return null
     owners.set(key, id)
     const lease: Lease = {}
+    lane.idleSince = undefined
     lane.leases.set(key, lease)
     if (lane.sources) {
       clearTimeout(lane.timer)
@@ -124,7 +128,17 @@ export const sourceLane = async({ key, id, request }: LX.UserApi.Lane): Promise<
   if (lease.requestKey && !lane.win.isDestroyed()) lane.win.webContents.send('lane:cancel', lease.requestKey)
   if (!lane.leases.size) {
     if (!lane.sources) close(owner)
-    else lane.timer = setTimeout(() => { close(owner) }, 150000)
+    else {
+      lane.idleSince = Date.now()
+      lane.timer = setTimeout(() => { close(owner) }, 150000)
+      const idleLanes = [...lanes.entries()]
+        .filter(([, l]) => !l.leases.size && l.sources)
+        .sort((a, b) => (a[1].idleSince ?? 0) - (b[1].idleSince ?? 0))
+      while (idleLanes.length > MAX_IDLE_LANES) {
+        const oldest = idleLanes.shift()
+        if (oldest) close(oldest[0])
+      }
+    }
   }
   return null
 }

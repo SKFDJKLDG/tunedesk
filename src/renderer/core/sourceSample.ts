@@ -61,7 +61,15 @@ const readSample = async(url: string, signal: AbortSignal, begin: number, type: 
       const part = value.subarray(0, data.length - count)
       data.set(part, count)
       count += part.length
-      if (count >= 16384 && performance.now() - start >= 250) break
+      if (count >= 16384) {
+        if (performance.now() - start >= 60) break
+        if (count >= 32768) {
+          try {
+            const parsed = identify(data.subarray(0, count), type, mime)
+            if (!parsed.estimated) break
+          } catch {}
+        }
+      }
     }
     if (!count) throw new Error('音频过短')
     const speed = Math.round(count * 1000 / 1024 / Math.max(1, performance.now() - start))

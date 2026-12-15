@@ -84,17 +84,42 @@ export const resetListInfo = (sourceId: LX.OnlineSource | 'all'): [] => {
   return []
 }
 
+const ALL_SEARCH_CACHE_TTL = 5 * 60 * 1000
+const ALL_SEARCH_CACHE_MAX = 30
+const allSearchCache = new Map<string, { list: LX.Music.MusicInfo[], maxPage: number, total: number, ts: number }>()
+
 export const search = async(text: string, page: number, sourceId: LX.OnlineSource | 'all'): Promise<LX.Music.MusicInfo[]> => {
   const listInfo = listInfos[sourceId]
   if (!text) return resetListInfo(sourceId)
   const key = `${page}__${text}`
   if (sourceId == 'all') {
+    const cached = allSearchCache.get(key)
+    if (cached && Date.now() - cached.ts < ALL_SEARCH_CACHE_TTL) {
+      listInfo!.key = key
+      listInfo!.page = page
+      listInfo!.maxPage = cached.maxPage
+      listInfo!.total = cached.total
+      listInfo!.list = cached.list
+      listInfo!.noItemLabel = ''
+      return cached.list
+    }
     listInfo!.noItemLabel = window.i18n.t('list__loading')
     listInfo!.key = key
-    let task = []
+    const completed: SearchResult[] = []
+    let flushTimer: ReturnType<typeof setTimeout> | undefined
+    const scheduleFlush = () => {
+      if (flushTimer || key != listInfo!.key) return
+      flushTimer = setTimeout(() => {
+        flushTimer = undefined
+        if (key == listInfo!.key && completed.length) {
+          setLists(completed, page, text)
+        }
+      }, 80)
+    }
+    const task: Array<Promise<SearchResult>> = []
     for (const source of sources) {
       if (source == 'all') continue
-      task.push((music[source]?.musicSearch.search(text, page, listInfos.all.limit) ?? Promise.reject(new Error('source not found: ' + source))).catch((error: any) => {
+      const p = (music[source]?.musicSearch.search(text, page, listInfos.all.limit) ?? Promise.reject(new Error('source not found: ' + source))).catch((error: any) => {
         console.log(error)
         return {
           allPage: 1,
@@ -103,11 +128,36 @@ export const search = async(text: string, page: number, sourceId: LX.OnlineSourc
           source,
           total: 0,
         }
-      }))
+      }).then((res: SearchResult) => {
+        if (res.list.length && key == listInfo!.key) {
+          completed.push(res)
+          scheduleFlush()
+        }
+        return res
+      })
+      task.push(p)
     }
     return Promise.all(task).then((results: SearchResult[]) => {
+      if (flushTimer) {
+        clearTimeout(flushTimer)
+        flushTimer = undefined
+      }
       if (key != listInfo!.key) return []
-      return setLists(results, page, text)
+      const finalList = setLists(results, page, text)
+      if (finalList.length) {
+        allSearchCache.delete(key)
+        allSearchCache.set(key, {
+          list: finalList,
+          maxPage: listInfo!.maxPage,
+          total: listInfo!.total,
+          ts: Date.now(),
+        })
+        if (allSearchCache.size > ALL_SEARCH_CACHE_MAX) {
+          const oldest = allSearchCache.keys().next().value
+          if (oldest) allSearchCache.delete(oldest)
+        }
+      }
+      return finalList
     })
   } else {
     if (listInfo?.key == key && listInfo?.list.length) return listInfo?.list

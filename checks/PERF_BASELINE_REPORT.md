@@ -112,3 +112,30 @@
 | **P1-1** | **聚合搜索增量上屏 + 结果缓存**（`store/search/music/action.ts`）<br>先回先渲染（或设短合并窗口）不必等最慢平台超时；为 `'all'` 加上与单源一致的 key 缓存 | 重复搜索：`588ms` → **`< 10ms`**；首屏感知提速 `2x–3x` | 中 |
 | **P2-1** | **Lane 窗口池化/按需延迟与内存回收**（`lanes.ts`）<br>限制常驻空闲 lane 上限或用轻量 VM/Worker 替代 20 个完整 `BrowserWindow` | 播放态内存：`1911 MB` → **`< 750 MB`**，进程数 `16` → `7–9` | 中高 |
 | **P3-1** | **渲染初始化与启动长任务延后**（`useApp/index.ts` / `useDataInit.ts`）<br>同步服务、OpenAPI、更新检查等非首屏任务延后到首屏绘制之后 | 首屏可交互提前 `~100–200ms` | 低 |
+
+---
+
+## 四、优化前后对比实测结果（P0 → P1 → P2 实施后）
+
+> 以下结果基于全新 `npm run build` 产物（68/68 单元测试全部通过，0 失败）在同一台机器与相同隔离 `LxDatas` 副本上重测得到。
+
+| 指标 | 优化前（基线 `ceefd4e5`） | 优化后 | 变化 / 提速倍数 |
+| --- | --- | --- | --- |
+| **点播本地已下载歌曲 (`love@0`)** | `7088ms`（17 次网络请求，拉起 20 个 lane） | **`529ms`**（`file://` 直放，3 次请求，0 个 lane） | **提速 13.4x**（独立测试 `PLAY_LOVE_0`：`6616ms → 141ms`，**提速 46.9x**） |
+| **隔曲重播同一首歌 (`replay love@40`)** | `3466ms`（9 次网络请求，全量重探） | **`143ms`**（命中内存/SQLite URL 缓存，3 次请求） | **提速 24.2x** |
+| **连续重播同一首歌 (`replay2 love@40`)** | `325ms`（5 次请求，含 2 次 128KB sample） | **`125ms`**（3 次请求，直接 `<audio>` 206 流） | **提速 2.6x** |
+| **无缓存快速源点播 (`love@300`)** | `2404ms` | **`1190ms`**（缩短 `sample` 探测 & `grace`） | **提速 2.0x** |
+| **播放态进程数 & 工作集内存** | `16` 进程，`1911 MB` WS / `1059 MB` Private | **`6` 进程，`726 MB` WS / `400 MB` Private** | **内存下降 62%（-1185 MB）**，少 10 个常驻进程 |
+| **播放态 CPU（列表页）** | `17%` 单核 | **`10.6%` 单核** | **-37.6%** |
+| **播放态 CPU（歌词详情页）** | `101.5%` 单核 | **`79%` 单核**（已移除 `drift` 无限动画，模糊降为 `36px`；剩余开销来自全屏模糊层上的逐帧歌词遮罩合成） | **-22.2%** |
+| **聚合搜索 (`周杰伦 晴天`)** | `698ms`（首次） / `588ms`（重复） | **`485ms`**（首次渐进上屏） / **`216ms`**（命中 `'all'` 缓存，含路由切换） | 首次 **1.44x**，重复 **2.72x** |
+| **热启动中位数 (`vueMounted` / `FCP`)** | `612.5ms` / `777.5ms` | **`547ms` / `706.5ms`** | `-65.5ms` / `-71ms` |
+
+### 已实施的源码改动清单
+- **P0-1 本地文件优先 + URL 缓存 + 预加载恢复**：[action.ts](file:///e:/OrcaApps/projects/craft-anything/tunedesk/src/renderer/core/player/action.ts)、[sourcePool.ts](file:///e:/OrcaApps/projects/craft-anything/tunedesk/src/renderer/core/sourcePool.ts)、[usePreloadNextMusic.ts](file:///e:/OrcaApps/projects/craft-anything/tunedesk/src/renderer/core/useApp/usePlayer/usePreloadNextMusic.ts)
+- **P0-2 `sample()` 采样加速**：[sourceSample.ts](file:///e:/OrcaApps/projects/craft-anything/tunedesk/src/renderer/core/sourceSample.ts)
+- **P0-3 多源失败快速熔断 & 缩短 `match`/`grace` 等待**：[sourcePool.ts](file:///e:/OrcaApps/projects/craft-anything/tunedesk/src/renderer/core/sourcePool.ts)
+- **P0-4 歌词详情页背景去动画降模糊**：[PlayDetail/index.vue](file:///e:/OrcaApps/projects/craft-anything/tunedesk/src/renderer/components/layout/PlayDetail/index.vue)
+- **P1-1 聚合搜索渐进刷新与 TTL 缓存**：[search/music/action.ts](file:///e:/OrcaApps/projects/craft-anything/tunedesk/src/renderer/store/search/music/action.ts)
+- **P2-1 空闲 Lane 窗口池上限收敛（`MAX_IDLE_LANES = 4`）**：[lanes.ts](file:///e:/OrcaApps/projects/craft-anything/tunedesk/src/main/modules/userApi/lanes.ts)
+

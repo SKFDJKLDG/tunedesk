@@ -187,14 +187,12 @@ export default {
   inset: -40px;
   background-size: cover;
   background-position: center;
-  filter: blur(64px) saturate(1.45) brightness(0.75);
+  filter: blur(36px) saturate(1.35) brightness(0.75);
   transform: scale(1.12);
   z-index: -2;
-  animation: drift 22s ease-in-out infinite alternate;
   transition: background-image 0.6s ease;
 }
 
-@keyframes drift { to { transform: translate(3%, -2%) scale(1.24); } }
 .bgScrim {
   position: absolute;
   inset: 0;
