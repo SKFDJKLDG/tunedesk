@@ -25,11 +25,10 @@ if not exist "%MAIN_ENTRY%" (
 )
 
 set "NODE_ENV=production"
-powershell -NoProfile -WindowStyle Hidden -Command "Start-Process -FilePath $env:ELECTRON_BIN -ArgumentList '.','-dt' -WorkingDirectory $env:APP_DIR"
-if errorlevel 1 (
-  echo [TuneDesk] Failed to launch Electron.
-  pause
-  exit /b 1
+if exist "%~dp0TuneDesk.lnk" (
+  explorer.exe "%~dp0TuneDesk.lnk"
+) else (
+  start "" /D "%APP_DIR%" "%ELECTRON_BIN%" . -dt
 )
 endlocal
 exit /b 0

@@ -76,3 +76,4 @@ src/**/*-internal.js
 .tmp-*
 checks/screenshots/
 checks/tmp/
+TuneDesk.lnk
